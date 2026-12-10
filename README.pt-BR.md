@@ -6,6 +6,13 @@
 
 Motor de cozinha doméstica **100% offline, em Python 3.11+ puro (biblioteca padrão + `sqlite3`)**. Faz estoque por lote com controle de validade, normalização de preço por unidade, comparação de cesta entre mercados, importação de cupons e listas da despensa, planejamento semanal FEFO e com orçamento e metas de macros, e custo de refeições. Vem com a interface web em HTML/CSS/JS puro (`web/`), um catálogo de 4.288 ingredientes e 280 receitas e uma casa de exemplo pré-carregada.
 
+## Prévia
+
+| | | |
+|---|---|---|
+| ![Início e alertas de validade](docs/screenshots/01-home-pantry.jpg)<br>**Início e alertas de validade** | ![Estoque por lote](docs/screenshots/02-view-2.jpg)<br>**Estoque por lote** | ![Plano semanal](docs/screenshots/03-view-3.jpg)<br>**Plano semanal** |
+| ![Lista de compras](docs/screenshots/04-view-4.jpg)<br>**Lista de compras** | ![Comparação de mercados](docs/screenshots/05-markets.jpg)<br>**Comparação de mercados** | ![Modo escuro](docs/screenshots/06-dark-mode.jpg)<br>**Modo escuro** |
+
 ## Início rápido
 
 Um comando, sem nada para instalar:

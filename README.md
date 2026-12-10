@@ -6,6 +6,13 @@
 
 A **100% offline, pure Python 3.11+ (stdlib + `sqlite3`)** household kitchen engine: lot-level stock and expiry tracking, unit-price normalization, multi-store basket comparison, receipt/pantry text import, FEFO and budget/macro-constrained weekly meal planning, and meal costing. It ships with a preserved vanilla HTML/CSS/JS frontend (`web/`), a catalog of 4,288 ingredients and 280 recipes, and a pre-loaded example household.
 
+## Preview
+
+| | | |
+|---|---|---|
+| ![Home & expiring alerts](docs/screenshots/01-home-pantry.jpg)<br>**Home & expiring alerts** | ![Pantry lots & expiry](docs/screenshots/02-view-2.jpg)<br>**Pantry lots & expiry** | ![Weekly meal plan](docs/screenshots/03-view-3.jpg)<br>**Weekly meal plan** |
+| ![Shopping list](docs/screenshots/04-view-4.jpg)<br>**Shopping list** | ![Store price comparison](docs/screenshots/05-markets.jpg)<br>**Store comparison** | ![Dark mode](docs/screenshots/06-dark-mode.jpg)<br>**Dark mode** |
+
 ## Quick Start
 
 One command, no dependencies to install:
