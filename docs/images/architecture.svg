@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <radialGradient id="bg" cx="0.72" cy="0" r="1.15">
+      <stop offset="0" stop-color="#142626"/>
+      <stop offset="0.62" stop-color="#0b0e14"/>
+    </radialGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrowGrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#9aa3b8"/>
+    </marker>
+    <style>
+      .title { font-size: 26px; font-weight: 800; fill: #eef0f6; letter-spacing: -0.02em; }
+      .sub { font-size: 13.5px; fill: #9aa3b8; }
+      .panel-title { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+      .card { fill: #131922; stroke: rgba(255,255,255,0.10); stroke-width: 1; }
+      .h { font-size: 14.5px; font-weight: 700; fill: #eef0f6; }
+      .t { font-size: 12px; fill: #b8bfd0; }
+      .f { font-size: 10.5px; fill: #7f8ca3; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .num { font-size: 13px; font-weight: 800; fill: #071912; }
+      .lab { font-size: 11.5px; font-weight: 700; fill: #34d399; }
+      .labg { font-size: 11px; font-weight: 600; fill: #9aa3b8; }
+      .flow { stroke: #34d399; stroke-width: 2.2; fill: none; }
+      .back { stroke: #9aa3b8; stroke-width: 1.5; fill: none; stroke-dasharray: 5 5; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="660" fill="url(#bg)"/>
+
+  <!-- Header & Logo -->
+  <g transform="translate(28 24)">
+    <rect width="38" height="38" rx="10" fill="url(#brand)"/>
+    <path d="M9 21 H29 C28.5 26 24.5 29 19 29 C13.5 29 9.5 26 9 21 Z" fill="#071912"/>
+    <path d="M19 10 C22.5 10 25 12.5 25 16 C21.5 16 19 13.5 19 10 Z" fill="#071912"/>
+    <path d="M19 18 V12" stroke="#071912" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <text x="80" y="48" class="title">How comerBem works</text>
+  <text x="80" y="69" class="sub">100% offline pure Python 3.11+ kitchen engine (stdlib + sqlite3) with a shared vanilla web UI and standalone HTML export</text>
+
+  <!-- 1. Inputs & Catalog -->
+  <rect x="28" y="106" width="218" height="418" rx="16" fill="rgba(245,158,11,0.06)" stroke="#f59e0b" stroke-opacity="0.45"/>
+  <text x="46" y="136" class="panel-title" fill="#fbbf24">Inputs &amp; catalog</text>
+
+  <rect x="44" y="154" width="186" height="106" rx="11" class="card"/>
+  <text x="58" y="178" class="h">Receipts &amp; pantry</text>
+  <text x="58" y="198" class="t">Slips, NFC-e, free notes</text>
+  <text x="58" y="216" class="t">EAN, scale &amp; label dates</text>
+  <text x="58" y="244" class="f">receipts.py · normalize.py</text>
+
+  <rect x="44" y="274" width="186" height="108" rx="11" class="card"/>
+  <text x="58" y="298" class="h">Brazilian catalog</text>
+  <text x="58" y="318" class="t">4,288 items · 280 recipes</text>
+  <text x="58" y="336" class="t">4 stores · 9 nutrients</text>
+  <text x="58" y="366" class="f">comerbem/data/ · catalogo.py</text>
+
+  <rect x="44" y="396" width="186" height="110" rx="11" class="card"/>
+  <text x="58" y="420" class="h">Goals &amp; profiles</text>
+  <text x="58" y="440" class="t">Daily/weekly macro limits</text>
+  <text x="58" y="458" class="t">Health-authority profiles</text>
+  <text x="58" y="490" class="f">saude.py · exemplo.py</text>
+
+  <!-- 2. Pure Python Engine -->
+  <rect x="286" y="106" width="402" height="418" rx="18" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-opacity="0.55"/>
+  <text x="306" y="136" class="panel-title" fill="#34d399">Pure Python engine</text>
+
+  <g>
+    <rect x="306" y="152" width="362" height="78" rx="12" class="card"/>
+    <circle cx="330" cy="191" r="13" fill="#34d399"/>
+    <text x="330" y="196" class="num" text-anchor="middle">1</text>
+    <text x="354" y="177" class="h">Lots, expiry &amp; SQLite</text>
+    <text x="354" y="196" class="t">min(printed, opened + days), op log, 3-way sync</text>
+    <text x="354" y="217" class="f">storage.py · models.py · comerbem.db</text>
+  </g>
+  <g>
+    <rect x="306" y="242" width="362" height="78" rx="12" class="card"/>
+    <circle cx="330" cy="281" r="13" fill="#34d399"/>
+    <text x="330" y="286" class="num" text-anchor="middle">2</text>
+    <text x="354" y="267" class="h">FEFO &amp; macro optimizer</text>
+    <text x="354" y="286" class="t">Local search on budget &amp; macros + infeasibility proofs</text>
+    <text x="354" y="307" class="f">meals.py (greedy v1 + constrained v2)</text>
+  </g>
+  <g>
+    <rect x="306" y="332" width="362" height="78" rx="12" class="card"/>
+    <circle cx="330" cy="371" r="13" fill="#34d399"/>
+    <text x="330" y="376" class="num" text-anchor="middle">3</text>
+    <text x="354" y="357" class="h">Unit pricing &amp; store split</text>
+    <text x="354" y="376" class="t">Canonical R$/kg, R$/L + exact multi-store split</text>
+    <text x="354" y="397" class="f">pricing.py · stores.py</text>
+  </g>
+  <g>
+    <rect x="306" y="422" width="362" height="86" rx="12" class="card"/>
+    <circle cx="330" cy="465" r="13" fill="#fbbf24"/>
+    <text x="330" y="470" class="num" text-anchor="middle">4</text>
+    <text x="354" y="448" class="h">Accounts, XP &amp; i18n</text>
+    <text x="354" y="467" class="t">Multi-user invites, PBKDF2 sessions, streaks,</text>
+    <text x="354" y="484" class="t">15 achievements, PT-BR / EN CLI &amp; API messages</text>
+    <text x="354" y="500" class="f">contas.py · conquistas.py · i18n.py</text>
+  </g>
+  <path d="M487 230 v12" class="flow" marker-end="url(#arrow)"/>
+  <path d="M487 320 v12" class="flow" marker-end="url(#arrow)"/>
+  <path d="M487 410 v12" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- 3. UI & Delivery -->
+  <rect x="796" y="106" width="376" height="418" rx="18" fill="rgba(59,130,246,0.07)" stroke="#3b82f6" stroke-opacity="0.55"/>
+  <text x="816" y="136" class="panel-title" fill="#7fb3ff">UI &amp; delivery</text>
+
+  <rect x="816" y="152" width="336" height="122" rx="12" class="card"/>
+  <text x="834" y="178" class="h">Local server &amp; phone PWA</text>
+  <text x="834" y="198" class="t">Zero-CDN HTML/CSS/JS (Lumen &amp; Neue themes)</text>
+  <text x="834" y="216" class="t">Service worker offline shell + ~210 KB gzip catalog</text>
+  <text x="834" y="234" class="t">Strict CSP, bottom tab bar, queued offline writes</text>
+  <text x="834" y="260" class="f">server.py · app.py · web/ (sw.js)</text>
+
+  <rect x="816" y="288" width="336" height="102" rx="12" class="card"/>
+  <text x="834" y="314" class="h">Standalone offline HTML</text>
+  <text x="834" y="334" class="t">Single file with no server; JS parity for exact</text>
+  <text x="834" y="352" class="t">multi-store split &amp; gamification progress</text>
+  <text x="834" y="376" class="f">exporter.py · comerbem-offline.html</text>
+
+  <rect x="816" y="404" width="336" height="104" rx="12" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-opacity="0.55"/>
+  <text x="834" y="430" class="h">Host integration &amp; CLI</text>
+  <text x="834" y="450" class="t">Python API (ComerBem), WSGI mount (criar_wsgi),</text>
+  <text x="834" y="468" class="t">delegated proxy headers &amp; --json CLI</text>
+  <text x="834" y="494" class="f">integracao.py · cli.py</text>
+
+  <!-- Inter-column arrows -->
+  <path d="M246 274 C 264 274, 270 274, 286 274" class="flow" marker-end="url(#arrow)"/>
+  <path d="M688 281 C 736 281, 744 214, 796 214" class="flow" marker-end="url(#arrow)"/>
+  <text x="742" y="242" class="lab" text-anchor="middle">columnar JSON</text>
+  <text x="742" y="258" class="labg" text-anchor="middle">HTTP / WSGI</text>
+
+  <path d="M688 371 C 736 371, 744 339, 796 339" class="flow" marker-end="url(#arrow)"/>
+  <text x="742" y="394" class="lab" text-anchor="middle">export-html</text>
+  <text x="742" y="410" class="labg" text-anchor="middle">1 offline file</text>
+
+  <path d="M796 128 C 756 96, 718 96, 688 122" class="back" marker-end="url(#arrowGrey)"/>
+  <text x="742" y="92" class="labg" text-anchor="middle">idempotent ops (queued when offline)</text>
+
+  <!-- 4. Bottom Strip -->
+  <rect x="286" y="550" width="886" height="84" rx="18" fill="rgba(168,85,247,0.07)" stroke="#a855f7" stroke-opacity="0.5"/>
+  <text x="308" y="579" class="panel-title" fill="#c99bff">Zero-dependency quickstart</text>
+  <text x="308" y="602" class="t">python3 -m comerbem quickstart  →  creates comerbem.db, prints tour, writes comerbem-offline.html &amp; serves :8080</text>
+  <text x="308" y="620" class="t">Backward-compatible with legacy comerhoje CLI, comerhoje.db files &amp; COMERHOJE_* environment variables</text>
+  <path d="M487 524 v26" class="flow" marker-end="url(#arrow)"/>
+  <rect x="1004" y="567" width="148" height="50" rx="10" class="card"/>
+  <text x="1078" y="589" class="h" text-anchor="middle">Python 3.11+</text>
+  <text x="1078" y="606" class="t" text-anchor="middle">stdlib + sqlite3</text>
+</svg>
