@@ -1,0 +1,31 @@
+{
+  "id": "anvisa_rotulagem_frontal",
+  "nome": "ANVISA — rotulagem frontal 'Alto em' e VD (rascunho)",
+  "autoridade": "Agência Nacional de Vigilância Sanitária (ANVISA)",
+  "publico": "Referência de rotulagem de alimentos embalados (uso aqui: comparação de pratos)",
+  "publicacoes": [
+    {"ref": "rdc_429_2020", "titulo": "Resolução RDC nº 429, de 8 de outubro de 2020 (rotulagem nutricional dos alimentos embalados)", "orgao": "ANVISA", "ano": 2020, "url": null, "secao": "Rotulagem nutricional frontal", "acessado_em": null},
+    {"ref": "in_75_2020", "titulo": "Instrução Normativa IN nº 75, de 8 de outubro de 2020 (requisitos técnicos da rotulagem nutricional)", "orgao": "ANVISA", "ano": 2020, "url": null, "secao": "Anexos: limites de 'alto em' e valores diários de referência", "acessado_em": null}
+  ],
+  "energia_referencia_kcal": {"valor": 2000, "ref": "in_75_2020", "nota": "Dieta de referência da rotulagem (%VD)."},
+  "metas_diarias": {
+    "sodio": {"max": 2000, "unidade": "mg", "ref": "in_75_2020", "usar_no_plano": false, "nota": "Valor diário de referência (VD)."},
+    "acucar": {"max": 50, "unidade": "g", "ref": "in_75_2020", "usar_no_plano": false, "nota": "VD de açúcares ADICIONADOS; o app registra açúcares totais."},
+    "gordura_sat": {"max": 20, "unidade": "g", "ref": "in_75_2020", "usar_no_plano": false},
+    "gordura": {"max": 65, "unidade": "g", "ref": "in_75_2020", "usar_no_plano": false},
+    "fibra": {"min": 25, "unidade": "g", "ref": "in_75_2020", "usar_no_plano": false},
+    "proteina": {"min": 50, "unidade": "g", "ref": "in_75_2020", "usar_no_plano": false, "nota": "VD usado como mínimo de referência."}
+  },
+  "selos_100g": {
+    "sodio": {"alto_em": 600, "ref": "in_75_2020", "nota": "Sólidos: mg por 100 g (líquidos têm limite menor, por 100 ml)."},
+    "gordura_sat": {"alto_em": 6, "ref": "in_75_2020", "nota": "Sólidos: g por 100 g."},
+    "acucar": {"alto_em": 15, "ref": "in_75_2020", "nota": "Açúcares adicionados, sólidos: g por 100 g. O app usa açúcares totais."}
+  },
+  "notas": [
+    "RASCUNHO: limites transcritos de memória, sem acesso às normas. Confira no texto vigente e preencha os links antes de marcar como verificado.",
+    "Os limites de 'alto em' foram feitos para alimentos embalados; aqui servem de referência para comparar pratos."
+  ],
+  "verificado": false,
+  "verificado_por": null,
+  "verificado_em": null
+}

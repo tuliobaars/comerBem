@@ -1,0 +1,38 @@
+{
+  "id": "meu_perfil",
+  "nome": "Nome curto do perfil (ex.: OMS — adultos)",
+  "autoridade": "Órgão responsável (ex.: Ministério da Saúde, ANVISA, OMS)",
+  "publico": "Público-alvo da recomendação (ex.: adultos saudáveis)",
+  "publicacoes": [
+    {
+      "ref": "pub1",
+      "titulo": "Título exato da publicação",
+      "orgao": "Órgão",
+      "ano": 2024,
+      "url": null,
+      "doi": null,
+      "isbn": null,
+      "secao": "Seção/página/tabela de onde o valor foi transcrito",
+      "acessado_em": null
+    }
+  ],
+  "energia_referencia_kcal": {"valor": null, "ref": "pub1", "nota": "Necessária para metas em % da energia."},
+  "metas_diarias": {
+    "sodio": {"max": null, "unidade": "mg", "ref": "pub1", "usar_no_plano": false, "nota": "Valor por dia, por pessoa."},
+    "acucar": {"max_pct_energia": null, "ref": "pub1", "usar_no_plano": false, "nota": "O app registra açúcares totais."},
+    "gordura_sat": {"max_pct_energia": null, "ref": "pub1", "usar_no_plano": false},
+    "fibra": {"min": null, "unidade": "g", "ref": "pub1", "usar_no_plano": false},
+    "proteina": {"min_g_por_kg": null, "ref": "pub1", "usar_no_plano": false}
+  },
+  "selos_100g": {
+    "sodio": {"alto_em": null, "ref": "pub1", "nota": "Limiar por 100 g para o selo 'Alto em'."}
+  },
+  "notas": [
+    "Preencha cada valor transcrevendo da publicação citada em 'ref'.",
+    "Valores null ficam pendentes: o perfil não pode ser aplicado enquanto houver pendências.",
+    "Depois de conferir tudo, rode: python3 -m comerbem saude verificar <id> --por \"Seu nome\"."
+  ],
+  "verificado": false,
+  "verificado_por": null,
+  "verificado_em": null
+}

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "comerbem-engine"
+version = "2.0.0"
+description = "Offline kitchen inventory, expiry tracking, unit-price normalization, multi-store basket comparison, and meal-costing engine."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Project Contributors", email = "user@example.com" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+# tests only: the app itself has no dependencies (the browser suite is skipped without playwright)
+test = ["pytest", "playwright"]
+
+[project.scripts]
+comerbem = "comerbem.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["comerbem*", "comerhoje*"]  # comerhoje = deprecated alias
+
+[tool.setuptools.package-data]
+comerbem = ["data/*.csv", "data/*.sql", "data/perfis_saude/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

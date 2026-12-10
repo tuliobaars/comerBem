@@ -1,0 +1,24 @@
+{
+  "name": "comerBem: cozinha sem desperdício",
+  "short_name": "comerBem",
+  "description": "Estoque com validade, plano da semana, lista de compras dividida entre mercados e metas, no celular.",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./#/inicio",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbfbfd",
+  "theme_color": "#6d28d9",
+  "categories": ["food", "lifestyle", "productivity"],
+  "icons": [
+    {"src": "icons/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Lista de compras", "short_name": "Compras", "url": "./#/compras", "icons": [{"src": "icons/icone-192.png", "sizes": "192x192"}]},
+    {"name": "Colar cupom", "short_name": "Cupom", "url": "./#/estoque/colar", "icons": [{"src": "icons/icone-192.png", "sizes": "192x192"}]},
+    {"name": "Plano da semana", "short_name": "Plano", "url": "./#/plano", "icons": [{"src": "icons/icone-192.png", "sizes": "192x192"}]}
+  ]
+}

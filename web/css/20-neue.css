@@ -1,0 +1,157 @@
+/* Neue (Taiga): instrument. Ruled panels on a dot-grid canvas, one accent (teal), mono for figures,
+   identifiers and dates; no glass and no gradients. Values verbatim from
+   taiga-design-system/neue/neue-tokens.css (teal_neue light, ink-blue dark). User appearance
+   settings are attributes on the root (NEU-X-01/02): data-ch-text | data-ch-density | data-ch-contrast | data-ch-canvas. */
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("../fonts/inter-400.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("../fonts/inter-600.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url("../fonts/inter-700.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url("../fonts/jbmono-400.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 600; font-display: swap; src: url("../fonts/jbmono-600.woff2") format("woff2"); }
+
+.ch[data-framework="neue"] {
+  --tn-fs-2xs: .6875rem; --tn-fs-xs: .75rem; --tn-fs-sm: .8125rem; --tn-fs-md: .875rem; --tn-fs-lg: 1rem; --tn-fs-xl: 1.25rem; --tn-fs-2xl: 1.625rem;
+  --tn-s4: 16px; --tn-s5: 20px; --tn-s6: 24px; --tn-control-h: 34px;
+  --tn-r-sm: 6px; --tn-r: 8px; --tn-r-lg: 12px; --tn-r-xl: 14px;
+  --ch-font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ch-mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --ch-mono-num: var(--ch-mono); --ch-track-mono: .02em;
+  --ch-fs: var(--tn-fs-md); --ch-fs-sm: var(--tn-fs-sm); --ch-fs-xs: var(--tn-fs-xs); --ch-fs-botao: var(--tn-fs-md); --ch-fs-botao-g: var(--tn-fs-lg); --ch-fs-nav: var(--tn-fs-md);
+  --ch-fs-titulo: var(--tn-fs-2xl); --ch-peso-titulo: 700; --ch-track-titulo: -.018em;
+  --ch-fs-display: var(--tn-fs-2xl); --ch-track-display: -.018em; --ch-fs-lede: var(--tn-fs-lg); --ch-fs-kpi: 1.75rem;
+  --ch-fs-sobr: var(--tn-fs-xs); --ch-track-sobr: .08em; --ch-caixa-sobr: uppercase;
+  --ch-track: -.006em; --ch-lh: 1.5;
+  --ch-r-xl: var(--tn-r-xl); --ch-r-l: var(--tn-r-lg); --ch-r-m: var(--tn-r); --ch-r-s: var(--tn-r-sm);
+  --ch-r-botao: var(--tn-r); --ch-r-entrada: var(--tn-r); --ch-r-seg: var(--tn-r); --ch-r-seg-item: var(--tn-r-sm); --ch-r-nav: var(--tn-r-sm); --ch-r-logo: var(--tn-r); --ch-r-destaque: var(--tn-r-lg);
+  --ch-controle: var(--tn-control-h); --ch-controle-g: 40px; --ch-gap: var(--tn-s4); --ch-pad: var(--tn-s4); --ch-maxw: 1440px;
+  --ch-ease: cubic-bezier(.2, .8, .2, 1); --ch-rapido: 120ms; --ch-medio: 200ms;
+
+  /* light (teal_neue) */
+  --ch-bg: #f3f5f6; --ch-bg-2: #f8fafa; --ch-bg-3: #eef2f3; --tn-dot: rgba(15, 23, 32, .085);
+  --ch-card: #ffffff; --ch-card-solid: #ffffff; --ch-entrada-bg: #ffffff; --ch-hover: #f8fafa;
+  --ch-texto: #0f1720; --ch-texto-2: #3a4651; --ch-texto-3: #66737f;
+  --ch-linha: #e2e7ea; --ch-linha-2: #cbd3d9;
+  --ch-acento: #0a6f66; --ch-acento-hover: #075049; --ch-acento-texto: #ffffff; --ch-acento-tinta: #0a6f66; --ch-acento-suave: #e2f3f0; --tn-accent: #0e8f83;
+  --ch-grad: none;
+  --ch-bom: #1f9d57; --ch-bom-bg: #e3f4ea; --ch-bom-tinta: #146b3b;
+  --ch-aviso: #d98b0b; --ch-aviso-bg: #fff3dc; --ch-aviso-tinta: #8a5300;
+  --ch-ruim: #c8372f; --ch-ruim-bg: #fbe6e4; --ch-ruim-tinta: #a52a23;
+  --ch-sombra-1: 0 1px 2px rgba(15, 23, 32, .05);
+  --ch-sombra-2: 0 2px 4px rgba(15, 23, 32, .06), 0 24px 64px -16px rgba(15, 23, 32, .32);
+  --ch-sombra-acento: none; --ch-sombra-seg: 0 1px 2px rgba(15, 23, 32, .08);
+  --ch-topo-bg: #ffffff; --ch-abas-bg: #ffffff; --ch-folha-bg: #ffffff; --ch-veu: rgba(15, 23, 32, .32);
+  --ch-nav-ativa: transparent; --ch-logo-bg: var(--ch-acento);
+  --ch-aviso-caixa-bg: #0f1720; --ch-aviso-caixa-texto: #dde6ec;
+  --ch-secao: #0e8f83;
+  --ch-fogo: #d9730b;   /* streak flame (gamification) */
+  color-scheme: light;
+}
+/* ink-blue dark (teal_neue); one dark palette per product (NEU-V-06) */
+.ch[data-framework="neue"][data-theme="dark"] {
+  --ch-bg: #090d11; --ch-bg-2: #0d1317; --ch-bg-3: #182129; --tn-dot: rgba(255, 255, 255, .06);
+  --ch-card: #10161b; --ch-card-solid: #10161b; --ch-entrada-bg: #0d1317; --ch-hover: #182129;
+  --ch-texto: #eef3f6; --ch-texto-2: #c6d1d9; --ch-texto-3: #8d9ca8;
+  --ch-linha: #1f2932; --ch-linha-2: #2e3b46;
+  --ch-acento: #2cc5b4; --ch-acento-hover: #62e0d1; --ch-acento-texto: #03201c; --ch-acento-tinta: #62e0d1; --ch-acento-suave: rgba(44, 197, 180, .13); --tn-accent: #2cc5b4;
+  --ch-bom: #3fcf7f; --ch-bom-bg: rgba(63, 207, 127, .13); --ch-bom-tinta: #3fcf7f;
+  --ch-aviso: #f2b33d; --ch-aviso-bg: rgba(242, 179, 61, .14); --ch-aviso-tinta: #f2b33d;
+  --ch-ruim: #f06b62; --ch-ruim-bg: rgba(240, 107, 98, .14); --ch-ruim-tinta: #f58c84;
+  --ch-sombra-1: 0 1px 2px rgba(0, 0, 0, .4); --ch-sombra-2: 0 2px 6px rgba(0, 0, 0, .5), 0 28px 72px -16px rgba(0, 0, 0, .85);
+  --ch-topo-bg: #10161b; --ch-abas-bg: #10161b; --ch-folha-bg: #10161b; --ch-veu: rgba(0, 0, 0, .6);
+  --ch-aviso-caixa-bg: #eef3f6; --ch-aviso-caixa-texto: #0f1720;
+  --ch-secao: #2cc5b4;
+  --ch-fogo: #f59e42;
+  color-scheme: dark;
+}
+/* appearance settings */
+.ch[data-framework="neue"][data-ch-text="s"] { --tn-fs-xs: .6875rem; --tn-fs-sm: .75rem; --tn-fs-md: .8125rem; --tn-fs-lg: .9375rem; --tn-fs-2xl: 1.5rem; }
+.ch[data-framework="neue"][data-ch-text="l"] { --tn-fs-xs: .8125rem; --tn-fs-sm: .875rem; --tn-fs-md: .9375rem; --tn-fs-lg: 1.0625rem; --tn-fs-2xl: 1.75rem; }
+.ch[data-framework="neue"][data-ch-text="xl"] { --tn-fs-xs: .875rem; --tn-fs-sm: .9375rem; --tn-fs-md: 1rem; --tn-fs-lg: 1.125rem; --tn-fs-2xl: 1.875rem; }
+.ch[data-framework="neue"][data-ch-density="compact"] { --tn-s4: 12px; --tn-control-h: 28px; }
+.ch[data-framework="neue"][data-ch-density="roomy"] { --tn-s4: 20px; --tn-control-h: 38px; }
+.ch[data-framework="neue"][data-ch-contrast="high"]:not([data-theme="dark"]) { --ch-texto-2: #141c24; --ch-texto-3: #36414b; --ch-linha: #bcc5cc; --ch-linha-2: #8e9aa4; }
+.ch[data-framework="neue"][data-ch-contrast="high"][data-theme="dark"] { --ch-texto-2: #e1e8ee; --ch-texto-3: #b4c1cb; --ch-linha: #3a4855; --ch-linha-2: #566675; }
+
+/* dot-grid canvas (user can switch to plain) */
+.ch[data-framework="neue"] { background-color: var(--ch-bg); background-image: radial-gradient(var(--tn-dot) 1px, transparent 1.2px); background-size: 16px 16px; }
+.ch[data-framework="neue"][data-ch-canvas="plain"] { background-image: none; }
+
+/* ruled panels, mono figures, eyebrow with a square in the section tint */
+.ch[data-framework="neue"] .ch-cartao, .ch[data-framework="neue"] .ch-kpi { border-radius: var(--ch-r-l); }
+.ch[data-framework="neue"] .ch-sobrancelha { font-family: var(--ch-mono); font-weight: 600; color: var(--ch-texto-3); display: flex; align-items: center; gap: 8px; }
+.ch[data-framework="neue"] .ch-cartao-topo .ch-sobrancelha::before, .ch[data-framework="neue"] .ch-grupo > .ch-sobrancelha::before { content: ""; width: 6px; height: 6px; background: var(--ch-secao); flex: none; }
+.ch[data-framework="neue"] .ch-num, .ch[data-framework="neue"] .ch-item-meta, .ch[data-framework="neue"] .ch-chip, .ch[data-framework="neue"] .ch-dia b { font-family: var(--ch-mono); letter-spacing: .02em; }
+.ch[data-framework="neue"] .ch-item-meta { font-size: var(--ch-fs-xs); }
+.ch[data-framework="neue"] .ch-chip { border-radius: var(--tn-r-sm); font-weight: 600; }
+.ch[data-framework="neue"] .ch-chip::before { border-radius: 1px; }
+.ch[data-framework="neue"] .ch-item { min-height: 48px; }
+.ch[data-framework="neue"] .ch-item-icone { width: 30px; height: 30px; border: 1px solid var(--ch-linha); background: var(--ch-bg-2); }
+.ch[data-framework="neue"] .ch-botao { font-weight: 600; }
+.ch[data-framework="neue"] .ch-botao--primario:hover { background: var(--ch-acento-hover); }
+.ch[data-framework="neue"] .ch-seg { background: var(--ch-bg-3); border: 1px solid var(--ch-linha); }
+.ch[data-framework="neue"] .ch-chips-filtro button { border-radius: var(--tn-r-sm); }
+.ch[data-framework="neue"] .ch-chips-filtro button[aria-checked="true"] { background: var(--ch-acento-suave); color: var(--ch-acento-tinta); border-color: var(--tn-accent); }
+.ch[data-framework="neue"] .ch-dia { border: 1px solid var(--ch-linha); background: var(--ch-card); }
+.ch[data-framework="neue"] .ch-dia--hoje { background: var(--ch-acento); border-color: transparent; }
+.ch[data-framework="neue"] .ch-pontos .ch-ponto { border-radius: 2px; width: 12px; height: 12px; }
+
+.ch[data-framework="neue"] .ch-display { font-weight: 700; }
+.ch[data-framework="neue"] .ch-marca-sub { font-family: var(--ch-mono); }
+.ch[data-framework="neue"] .ch-abas-baixo .ch-aba--destaque .ch-aba-icone { width: 46px; height: 46px; margin-top: -16px; }
+
+/* header: status pill (provenance always visible, NEU-P-03), command field (NEU-N-01) */
+.ch[data-framework="neue"] .ch-topo { border-bottom: 1px solid var(--ch-linha); }
+.ch[data-framework="neue"] .ch-status { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border: 1px solid var(--ch-linha); border-radius: 999px; font-size: var(--ch-fs-xs); color: var(--ch-texto-2); background: var(--ch-card); white-space: nowrap; }
+.ch[data-framework="neue"] .ch-status-ponto { width: 7px; height: 7px; border-radius: 50%; background: var(--ch-bom); }
+.ch[data-framework="neue"] .ch-status--pend .ch-status-ponto { background: var(--ch-aviso); }
+.ch[data-framework="neue"] .ch-status--off .ch-status-ponto { background: var(--ch-ruim); }
+.ch[data-framework="neue"] .ch-status-fig { font-family: var(--ch-mono); color: var(--ch-texto); }
+@media (max-width: 979.98px) {
+  .ch[data-framework="neue"] .ch-status { display: inline-flex; padding: 0 8px; }
+  .ch[data-framework="neue"] .ch-status > :not(.ch-status-ponto):not(.ch-status-fig) { display: none; }
+}
+@media (min-width: 980px) {
+  .ch[data-framework="neue"] .ch-cmd-campo { display: inline-flex; align-items: center; gap: 8px; height: 34px; min-width: 240px; padding: 0 8px 0 10px; border: 1px solid var(--ch-linha-2); border-radius: var(--tn-r); background: var(--ch-bg-2); color: var(--ch-texto-3); font-size: var(--ch-fs-sm); cursor: pointer; }
+  .ch[data-framework="neue"] .ch-cmd-campo span { flex: 1; text-align: left; }
+  .ch[data-framework="neue"] .ch-nav .ch-aba[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--tn-accent); border-radius: 0; font-weight: 620; }
+  .ch[data-framework="neue"] .ch-nav .ch-aba { border-radius: 0; min-height: calc(var(--ch-topo-h) - 1px); }
+  .ch[data-framework="neue"] .ch-topo { gap: 8px; }
+  .ch[data-framework="neue"] .ch-grade--inicio { grid-template-columns: 1.2fr 1fr 1fr; }
+  /* stock becomes a ruled table */
+  .ch[data-framework="neue"] .ch-tela--estoque .ch-grupo { background: var(--ch-card); border: 1px solid var(--ch-linha); border-radius: var(--ch-r-l); padding: 10px 14px; }
+  .ch[data-framework="neue"] .ch-tela--estoque .ch-item { grid-template-columns: 30px minmax(200px, 1fr) auto; }
+}
+/* touch screens: 44 px targets even in compact density (Apple HIG wins over density on phones) */
+@media (pointer: coarse) { .ch[data-framework="neue"] { --tn-control-h: 44px; } }
+
+/* gamification & accounts: flat, one accent, figures in mono (no gradients, NEU-V-02) */
+.ch[data-framework="neue"] .ch-avatar { background: var(--av1); border-radius: var(--tn-r); }
+.ch[data-framework="neue"] .ch-placar { border-radius: var(--tn-r); font-family: var(--ch-mono); height: 30px; min-height: 30px; }
+.ch[data-framework="neue"] .ch-medalha { border-radius: var(--tn-r-lg); }
+.ch[data-framework="neue"] .ch-conquista { border-radius: var(--tn-r); }
+.ch[data-framework="neue"] .ch-conquista.ch-ganha { box-shadow: none; border-color: var(--tn-accent); }
+.ch[data-framework="neue"] .ch-anel--grande b, .ch[data-framework="neue"] .ch-sequencia b, .ch[data-framework="neue"] .ch-convite-codigo { font-family: var(--ch-mono); }
+.ch[data-framework="neue"] .ch-mapa i, .ch[data-framework="neue"] .ch-mapa-legenda i { border-radius: 2px; }
+.ch[data-framework="neue"] .ch-barras-col i { border-radius: 2px; }
+@media (min-width: 980px) {
+  .ch[data-framework="neue"] .ch-grade--inicio .ch-cartao--dia { grid-column: span 1; }
+}
+/* crowded headers (7 tabs + progress chip): status and command field shrink to icons first */
+@media (max-width: 479.98px) { .ch[data-framework="neue"] .ch-status .ch-status-fig { display: none; } .ch[data-framework="neue"] .ch-status { padding: 0 9px; } }
+@media (min-width: 980px) and (max-width: 1679.98px) {
+  .ch[data-framework="neue"] .ch-status > :not(.ch-status-ponto):not(.ch-status-fig) { display: none; }
+  .ch[data-framework="neue"] .ch-cmd-campo { min-width: 0; width: 34px; padding: 0; justify-content: center; }
+  .ch[data-framework="neue"] .ch-cmd-campo span, .ch[data-framework="neue"] .ch-cmd-campo kbd { display: none; }
+  .ch[data-framework="neue"] .ch-marca-sub { display: none; }
+}
+@media (min-width: 980px) and (max-width: 1199.98px) {
+  .ch[data-framework="neue"] .ch-nav .ch-aba svg { display: none; }
+  .ch[data-framework="neue"] .ch-nav .ch-aba { padding: 0 10px; }
+}
+/* phones with an account avatar: the status pill gives way (provenance stays in Ajustes) */
+@media (max-width: 479.98px) { .ch[data-framework="neue"] .ch-acoes:has(.ch-conta-botao:not([hidden])) .ch-status { display: none; } }
+@media (min-width: 980px) and (max-width: 1279.98px) {
+  .ch[data-framework="neue"] .ch-acoes [data-acao="tema"] { display: none; }   /* still in Ajustes and on the "t" key */
+  .ch[data-framework="neue"] .ch-placar-xp { display: none; }
+  .ch[data-framework="neue"] .ch-nav .ch-aba { padding: 0 9px; }
+}
+@media (min-width: 1280px) and (max-width: 1439.98px) { .ch[data-framework="neue"] .ch-nav .ch-aba { padding: 0 10px; } }

@@ -1,0 +1,28 @@
+{
+  "id": "oms_adultos",
+  "nome": "OMS — adultos (rascunho)",
+  "autoridade": "Organização Mundial da Saúde (OMS/WHO)",
+  "publico": "Adultos",
+  "publicacoes": [
+    {"ref": "oms_sodio_2012", "titulo": "Guideline: Sodium intake for adults and children", "orgao": "World Health Organization", "ano": 2012, "url": null, "secao": "Recomendações", "acessado_em": null},
+    {"ref": "oms_acucares_2015", "titulo": "Guideline: Sugars intake for adults and children", "orgao": "World Health Organization", "ano": 2015, "url": null, "secao": "Recomendações", "acessado_em": null},
+    {"ref": "oms_gorduras_2023", "titulo": "Saturated fatty acid and trans-fatty acid intake for adults and children: WHO guideline", "orgao": "World Health Organization", "ano": 2023, "url": null, "secao": "Recomendações", "acessado_em": null},
+    {"ref": "oms_carboidratos_2023", "titulo": "Carbohydrate intake for adults and children: WHO guideline", "orgao": "World Health Organization", "ano": 2023, "url": null, "secao": "Recomendações (fibra alimentar)", "acessado_em": null},
+    {"ref": "referencia_energia", "titulo": "Referência de 2.000 kcal usada na rotulagem nutricional brasileira (%VD)", "orgao": "Agência Nacional de Vigilância Sanitária (ANVISA)", "ano": 2020, "url": null, "secao": "Valores diários de referência", "acessado_em": null}
+  ],
+  "energia_referencia_kcal": {"valor": 2000, "ref": "referencia_energia", "nota": "Só para converter % da energia em gramas; ajuste ao gasto da pessoa."},
+  "metas_diarias": {
+    "sodio": {"max": 2000, "unidade": "mg", "ref": "oms_sodio_2012", "usar_no_plano": false, "nota": "Menos de 2 g de sódio por dia (~5 g de sal)."},
+    "acucar": {"max_pct_energia": 10, "ref": "oms_acucares_2015", "usar_no_plano": false, "nota": "A OMS fala de açúcares LIVRES; o app registra açúcares totais (inclui os do leite e das frutas)."},
+    "gordura_sat": {"max_pct_energia": 10, "ref": "oms_gorduras_2023", "usar_no_plano": false},
+    "fibra": {"min": 25, "unidade": "g", "ref": "oms_carboidratos_2023", "usar_no_plano": false, "nota": "Fibra alimentar de ocorrência natural, adultos."}
+  },
+  "selos_100g": {},
+  "notas": [
+    "RASCUNHO: valores transcritos de memória, sem acesso às publicações. Confira cada valor e preencha os links antes de marcar como verificado.",
+    "Recomendações sem equivalente numérico no app (ex.: frutas e hortaliças por dia) não entram como metas."
+  ],
+  "verificado": false,
+  "verificado_por": null,
+  "verificado_em": null
+}

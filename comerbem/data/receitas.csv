@@ -1,0 +1,281 @@
+id,nome,tipo,porcoes,origem
+arroz_branco,Arroz branco,base,4,nucleo
+feijao_carioca,Feijão carioca,base,8,nucleo
+bife_acebolado,Bife acebolado,mistura,2,nucleo
+frango_grelhado,Filé de frango grelhado,mistura,2,nucleo
+ovos_mexidos,Ovos mexidos,mistura,1,nucleo
+farofa,Farofa simples,guarnicao,4,nucleo
+salada_alface_tomate,Salada de alface e tomate,salada,2,nucleo
+couve_refogada,Couve refogada,guarnicao,3,nucleo
+vinagrete,Vinagrete,salada,4,nucleo
+nhoque_ao_sugo,Nhoque ao sugo,prato_unico,2,nucleo
+panceta_assada,Panceta assada com batatas,prato_unico,3,nucleo
+omelete_queijo,Omelete de queijo,prato_unico,1,nucleo
+cuscuz_nordestino,Cuscuz nordestino,cafe_lanche,2,nucleo
+tapioca_coalho,Tapioca com queijo coalho,cafe_lanche,1,nucleo
+strogonoff_frango,Strogonoff de frango,mistura,4,nucleo
+macarrao_alho_oleo,Macarrão alho e óleo,prato_unico,2,nucleo
+pure_batata,Purê de batata,guarnicao,4,nucleo
+vitamina_banana,Vitamina de banana,cafe_lanche,2,nucleo
+caldo_verde,Caldo verde,prato_unico,4,nucleo
+pao_com_ovo,Pão na chapa com ovo,cafe_lanche,1,nucleo
+tainha_assada,Tainha assada,prato_unico,3,nucleo
+pinhao_cozido,Pinhão cozido,cafe_lanche,4,nucleo
+berbigao_ensopado,Berbigão ensopado,mistura,3,nucleo
+feijoada_completa,Feijoada completa,prato_unico,8,ampliado
+moqueca_de_peixe,Moqueca de peixe,prato_unico,4,ampliado
+moqueca_de_camarao,Moqueca de camarão,prato_unico,4,ampliado
+bobo_de_camarao,Bobó de camarão,prato_unico,6,ampliado
+baiao_de_dois,Baião de dois,prato_unico,6,ampliado
+arroz_carreteiro,Arroz carreteiro,prato_unico,6,ampliado
+galinhada,Galinhada,prato_unico,6,ampliado
+galinhada_com_pequi,Galinhada com pequi,prato_unico,6,ampliado
+arroz_com_pequi,Arroz com pequi,prato_unico,4,ampliado
+escondidinho_de_carne_seca,Escondidinho de carne-seca,prato_unico,6,ampliado
+escondidinho_de_frango,Escondidinho de frango,prato_unico,6,ampliado
+escondidinho_de_camarao,Escondidinho de camarão,prato_unico,6,ampliado
+virado_a_paulista,Virado à paulista,prato_unico,4,ampliado
+picadinho_de_carne,Picadinho de carne,prato_unico,4,ampliado
+carne_de_panela_com_batatas,Carne de panela com batatas,prato_unico,6,ampliado
+frango_com_quiabo,Frango com quiabo,prato_unico,4,ampliado
+frango_ensopado_com_batatas,Frango ensopado com batatas,prato_unico,4,ampliado
+estrogonofe_de_carne,Estrogonofe de carne,prato_unico,4,ampliado
+lasanha_a_bolonhesa,Lasanha à bolonhesa,prato_unico,6,ampliado
+lasanha_de_frango,Lasanha de frango,prato_unico,6,ampliado
+lasanha_de_berinjela,Lasanha de berinjela,prato_unico,4,ampliado
+macarronada_com_carne_moida,Macarronada com carne moída,prato_unico,4,ampliado
+macarrao_a_carbonara,Macarrão à carbonara,prato_unico,4,ampliado
+espaguete_ao_pesto,Espaguete ao pesto,prato_unico,4,ampliado
+penne_ao_molho_de_tomate_com_manjericao,Penne ao molho de tomate com manjericão,prato_unico,4,ampliado
+talharim_ao_molho_branco_com_frango,Talharim ao molho branco com frango,prato_unico,4,ampliado
+nhoque_a_bolonhesa,Nhoque à bolonhesa,prato_unico,4,ampliado
+risoto_de_funghi,Risoto de funghi,prato_unico,4,ampliado
+risoto_de_camarao,Risoto de camarão,prato_unico,4,ampliado
+risoto_de_abobora_com_carne_seca,Risoto de abóbora com carne-seca,prato_unico,4,ampliado
+arroz_de_forno,Arroz de forno,prato_unico,6,ampliado
+arroz_a_grega_com_frango,Arroz à grega com frango,prato_unico,4,ampliado
+vaca_atolada,Vaca atolada,prato_unico,6,ampliado
+buchada_de_bode,Buchada de bode,prato_unico,6,ampliado
+dobradinha_com_feijao_branco,Dobradinha com feijão branco,prato_unico,6,ampliado
+mocoto,Mocotó,prato_unico,6,ampliado
+rabada_com_agriao,Rabada com agrião,prato_unico,6,ampliado
+ossobuco_com_polenta,Ossobuco com polenta,prato_unico,4,ampliado
+costela_no_bafo_com_mandioca,Costela no bafo com mandioca,prato_unico,8,ampliado
+pato_no_tucupi,Pato no tucupi,prato_unico,6,ampliado
+manicoba,Maniçoba,prato_unico,10,ampliado
+tacaca,Tacacá,prato_unico,4,ampliado
+caldeirada_de_peixe,Caldeirada de peixe,prato_unico,6,ampliado
+peixe_a_delicia,Peixe à delícia,prato_unico,4,ampliado
+bacalhoada,Bacalhoada,prato_unico,6,ampliado
+bacalhau_a_gomes_de_sa,Bacalhau à Gomes de Sá,prato_unico,4,ampliado
+tainha_recheada_com_farofa,Tainha recheada com farofa,prato_unico,6,ampliado
+marreco_recheado,Marreco recheado,prato_unico,6,ampliado
+sopa_de_feijao_com_macarrao,Sopa de feijão com macarrão,prato_unico,6,ampliado
+canja_de_galinha,Canja de galinha,prato_unico,6,ampliado
+sopa_de_legumes_com_carne,Sopa de legumes com carne,prato_unico,6,ampliado
+sopa_de_lentilha_com_linguica,Sopa de lentilha com linguiça,prato_unico,6,ampliado
+sopa_de_ervilha_com_bacon,Sopa de ervilha com bacon,prato_unico,6,ampliado
+creme_de_abobora_com_gengibre,Creme de abóbora com gengibre,prato_unico,4,ampliado
+caldo_de_mandioca_com_carne,Caldo de mandioca com carne,prato_unico,6,ampliado
+caldo_de_feijao,Caldo de feijão,prato_unico,6,ampliado
+pirao_de_peixe_com_postas,Pirão de peixe com postas,prato_unico,4,ampliado
+arroz_de_carreteiro_de_charque,Arroz de carreteiro de charque,prato_unico,6,ampliado
+arroz_com_frango_desfiado_e_milho,Arroz com frango desfiado e milho,prato_unico,4,ampliado
+yakissoba_de_carne_e_legumes,Yakissoba de carne e legumes,prato_unico,4,ampliado
+frango_xadrez_com_arroz,Frango xadrez com arroz,prato_unico,4,ampliado
+feijao_tropeiro_com_torresmo,Feijão tropeiro com torresmo,prato_unico,6,ampliado
+cuscuz_paulista,Cuscuz paulista,prato_unico,8,ampliado
+polenta_com_ragu_de_linguica,Polenta com ragu de linguiça,prato_unico,4,ampliado
+torta_de_frango,Torta de frango,prato_unico,8,ampliado
+empadao_de_palmito,Empadão de palmito,prato_unico,8,ampliado
+quiche_de_alho_poro,Quiche de alho-poró,prato_unico,6,ampliado
+pizza_caseira_de_mucarela,Pizza caseira de muçarela,prato_unico,4,ampliado
+panqueca_de_carne_moida,Panqueca de carne moída,prato_unico,4,ampliado
+omelete_de_legumes,Omelete de legumes,prato_unico,1,ampliado
+tortilla_espanhola,Tortilla espanhola,prato_unico,4,ampliado
+shakshuka,Shakshuka,prato_unico,2,ampliado
+strogonoff_de_palmito,Strogonoff de palmito,prato_unico,4,ampliado
+feijoada_vegetariana,Feijoada vegetariana,prato_unico,6,ampliado
+curry_de_grao_de_bico,Curry de grão-de-bico,prato_unico,4,ampliado
+chili_com_carne,Chili com carne,prato_unico,6,ampliado
+arroz_de_pato,Arroz de pato,prato_unico,6,ampliado
+paella_brasileira,Paella brasileira,prato_unico,6,ampliado
+feijao_com_carne_seca_e_abobora,Feijão com carne-seca e abóbora,prato_unico,6,ampliado
+carne_de_sol_com_macaxeira,Carne de sol com macaxeira,prato_unico,4,ampliado
+sarapatel,Sarapatel,prato_unico,8,ampliado
+vatapa,Vatapá,prato_unico,8,ampliado
+caruru_baiano,Caruru baiano,prato_unico,6,ampliado
+arroz_de_hauca,Arroz de hauçá,prato_unico,6,ampliado
+frango_com_creme_de_milho,Frango com creme de milho,prato_unico,4,ampliado
+salpicao_de_frango,Salpicão de frango,prato_unico,6,ampliado
+bife_a_parmegiana_com_arroz,Bife à parmegiana com arroz,prato_unico,4,ampliado
+bife_de_alcatra_acebolado,Bife de alcatra acebolado,mistura,2,ampliado
+bife_de_figado_acebolado,Bife de fígado acebolado,mistura,4,ampliado
+bife_a_milanesa,Bife à milanesa,mistura,4,ampliado
+bife_role,Bife rolê,mistura,6,ampliado
+carne_moida_refogada_com_batata,Carne moída refogada com batata,mistura,4,ampliado
+almondegas_ao_sugo,Almôndegas ao sugo,mistura,4,ampliado
+kafta_assada,Kafta assada,mistura,4,ampliado
+picanha_na_chapa,Picanha na chapa,mistura,4,ampliado
+fraldinha_assada,Fraldinha assada,mistura,6,ampliado
+maminha_ao_forno_com_cebola,Maminha ao forno com cebola,mistura,6,ampliado
+cupim_assado,Cupim assado,mistura,8,ampliado
+costela_bovina_assada,Costela bovina assada,mistura,8,ampliado
+lagarto_recheado,Lagarto recheado,mistura,8,ampliado
+carne_louca_desfiada,Carne louca desfiada,mistura,8,ampliado
+picadinho_de_file_mignon,Picadinho de filé mignon,mistura,4,ampliado
+isca_de_figado_com_jilo,Isca de fígado com jiló,mistura,4,ampliado
+lingua_ao_molho_madeira,Língua ao molho madeira,mistura,6,ampliado
+file_de_frango_empanado,Filé de frango empanado,mistura,4,ampliado
+frango_assado_com_ervas,Frango assado com ervas,mistura,6,ampliado
+coxa_e_sobrecoxa_assadas,Coxa e sobrecoxa assadas,mistura,4,ampliado
+frango_a_passarinho,Frango a passarinho,mistura,4,ampliado
+frango_ao_molho_de_mostarda,Frango ao molho de mostarda,mistura,4,ampliado
+frango_ao_curry,Frango ao curry,mistura,4,ampliado
+sobrecoxa_ao_molho_de_laranja,Sobrecoxa ao molho de laranja,mistura,4,ampliado
+asinhas_assadas_com_barbecue,Asinhas assadas com barbecue,mistura,4,ampliado
+coracao_de_frango_na_panela,Coração de frango na panela,mistura,4,ampliado
+moela_ensopada,Moela ensopada,mistura,4,ampliado
+peru_assado_de_festa,Peru assado de festa,mistura,12,ampliado
+lombo_suino_assado,Lombo suíno assado,mistura,6,ampliado
+pernil_assado,Pernil assado,mistura,10,ampliado
+costelinha_suina_com_barbecue,Costelinha suína com barbecue,mistura,6,ampliado
+bisteca_suina_acebolada,Bisteca suína acebolada,mistura,4,ampliado
+joelho_de_porco_com_chucrute,Joelho de porco com chucrute,mistura,4,ampliado
+linguica_acebolada,Linguiça acebolada,mistura,4,ampliado
+linguica_blumenau_com_chucrute,Linguiça Blumenau com chucrute,mistura,4,ampliado
+pernil_de_cordeiro_assado,Pernil de cordeiro assado,mistura,6,ampliado
+file_de_tilapia_grelhado,Filé de tilápia grelhado,mistura,2,ampliado
+peixe_frito,Peixe frito,mistura,4,ampliado
+salmao_grelhado_com_ervas,Salmão grelhado com ervas,mistura,2,ampliado
+sardinha_assada,Sardinha assada,mistura,4,ampliado
+peixe_ensopado,Peixe ensopado,mistura,4,ampliado
+tambaqui_assado,Tambaqui assado,mistura,6,ampliado
+pirarucu_de_casaca,Pirarucu de casaca,mistura,6,ampliado
+camarao_alho_e_oleo,Camarão alho e óleo,mistura,4,ampliado
+camarao_na_moranga,Camarão na moranga,mistura,6,ampliado
+lula_a_dore,Lula à dorê,mistura,4,ampliado
+polvo_ao_vinagrete,Polvo ao vinagrete,mistura,4,ampliado
+sequencia_de_camarao,Sequência de camarão,mistura,6,ampliado
+berbigao_ao_vinagrete,Berbigão ao vinagrete,mistura,4,ampliado
+ostras_gratinadas,Ostras gratinadas,mistura,4,ampliado
+casquinha_de_siri,Casquinha de siri,mistura,6,ampliado
+ovos_mexidos_com_tomate,Ovos mexidos com tomate,mistura,2,ampliado
+ovos_cozidos,Ovos cozidos,mistura,2,ampliado
+tofu_grelhado_com_gergelim,Tofu grelhado com gergelim,mistura,2,ampliado
+hamburguer_caseiro,Hambúrguer caseiro,mistura,4,ampliado
+quibe_assado,Quibe assado,mistura,6,ampliado
+almondega_de_frango_ao_molho,Almôndega de frango ao molho,mistura,4,ampliado
+cacao_ao_coco,Cação ao coco,mistura,4,ampliado
+arroz_integral_cozido,Arroz integral cozido,base,4,ampliado
+arroz_parboilizado,Arroz parboilizado,base,4,ampliado
+feijao_preto_simples,Feijão preto simples,base,8,ampliado
+feijao_fradinho_cozido,Feijão-fradinho cozido,base,6,ampliado
+arroz_com_cenoura,Arroz com cenoura,base,4,ampliado
+arroz_com_brocolis,Arroz com brócolis,base,4,ampliado
+arroz_com_lentilha,Arroz com lentilha,base,6,ampliado
+cuscuz_nordestino_simples,Cuscuz nordestino simples,base,4,ampliado
+polenta_mole,Polenta mole,base,4,ampliado
+quinoa_cozida,Quinoa cozida,base,4,ampliado
+pure_de_mandioquinha,Purê de mandioquinha,base,4,ampliado
+tutu_de_feijao,Tutu de feijão,base,6,ampliado
+farofa_de_banana,Farofa de banana,guarnicao,6,ampliado
+farofa_de_ovo,Farofa de ovo,guarnicao,6,ampliado
+farofa_de_bacon,Farofa de bacon,guarnicao,6,ampliado
+mandioca_frita,Mandioca frita,guarnicao,4,ampliado
+batata_frita_caseira,Batata frita caseira,guarnicao,4,ampliado
+batata_assada_com_alecrim,Batata assada com alecrim,guarnicao,4,ampliado
+batata_doce_assada,Batata-doce assada,guarnicao,4,ampliado
+abobrinha_refogada,Abobrinha refogada,guarnicao,4,ampliado
+chuchu_refogado,Chuchu refogado,guarnicao,4,ampliado
+quiabo_refogado,Quiabo refogado,guarnicao,4,ampliado
+jilo_refogado,Jiló refogado,guarnicao,4,ampliado
+brocolis_no_alho,Brócolis no alho,guarnicao,4,ampliado
+couve_flor_gratinada,Couve-flor gratinada,guarnicao,6,ampliado
+legumes_no_vapor,Legumes no vapor,guarnicao,4,ampliado
+repolho_refogado,Repolho refogado,guarnicao,4,ampliado
+espinafre_refogado,Espinafre refogado,guarnicao,4,ampliado
+abobora_refogada_quibebe,Abóbora refogada (quibebe),guarnicao,6,ampliado
+ratatouille,Ratatouille,guarnicao,6,ampliado
+cenoura_glaceada,Cenoura glaceada,guarnicao,4,ampliado
+vagem_na_manteiga,Vagem na manteiga,guarnicao,4,ampliado
+pirao_de_farinha,Pirão de farinha,guarnicao,4,ampliado
+creme_de_milho,Creme de milho,guarnicao,6,ampliado
+mandioca_cozida_na_manteiga,Mandioca cozida na manteiga,guarnicao,4,ampliado
+banana_da_terra_frita,Banana-da-terra frita,guarnicao,4,ampliado
+palmito_grelhado,Palmito grelhado,guarnicao,4,ampliado
+salada_de_maionese,Salada de maionese,salada,8,ampliado
+salada_de_grao_de_bico,Salada de grão-de-bico,salada,4,ampliado
+tabule,Tabule,salada,6,ampliado
+salada_caprese,Salada caprese,salada,4,ampliado
+salada_grega,Salada grega,salada,4,ampliado
+salada_de_repolho_com_cenoura,Salada de repolho com cenoura,salada,6,ampliado
+salada_de_rucula_com_tomate_seco,Salada de rúcula com tomate seco,salada,4,ampliado
+salada_de_feijao_fradinho,Salada de feijão-fradinho,salada,6,ampliado
+salada_de_lentilha,Salada de lentilha,salada,6,ampliado
+salada_de_quinoa,Salada de quinoa,salada,4,ampliado
+salada_de_batata_com_bacon,Salada de batata com bacon,salada,6,ampliado
+salada_de_pepino_com_iogurte,Salada de pepino com iogurte,salada,4,ampliado
+salada_de_beterraba,Salada de beterraba,salada,4,ampliado
+salada_de_palmito,Salada de palmito,salada,4,ampliado
+salada_de_manga_com_rucula,Salada de manga com rúcula,salada,4,ampliado
+salada_de_agriao_com_laranja,Salada de agrião com laranja,salada,4,ampliado
+salada_de_folhas_com_cenoura_ralada,Salada de folhas com cenoura ralada,salada,4,ampliado
+salada_de_macarrao,Salada de macarrão,salada,6,ampliado
+salpicao_vegetariano,Salpicão vegetariano,salada,6,ampliado
+salada_de_couve_com_manga,Salada de couve com manga,salada,4,ampliado
+pao_de_queijo_caseiro,Pão de queijo caseiro,cafe_lanche,10,ampliado
+bolo_de_cenoura_com_chocolate,Bolo de cenoura com chocolate,cafe_lanche,12,ampliado
+bolo_de_fuba,Bolo de fubá,cafe_lanche,12,ampliado
+bolo_de_banana,Bolo de banana,cafe_lanche,12,ampliado
+bolo_de_laranja,Bolo de laranja,cafe_lanche,12,ampliado
+bolo_de_chocolate,Bolo de chocolate,cafe_lanche,12,ampliado
+bolo_de_milho,Bolo de milho,cafe_lanche,12,ampliado
+bolo_de_aipim,Bolo de aipim,cafe_lanche,12,ampliado
+cuca_de_banana_caseira,Cuca de banana caseira,cafe_lanche,10,ampliado
+panqueca_doce,Panqueca doce,cafe_lanche,4,ampliado
+bolinho_de_chuva,Bolinho de chuva,cafe_lanche,8,ampliado
+tapioca_com_coco,Tapioca com coco,cafe_lanche,1,ampliado
+tapioca_de_frango_com_requeijao,Tapioca de frango com requeijão,cafe_lanche,1,ampliado
+cuscuz_com_ovo,Cuscuz com ovo,cafe_lanche,2,ampliado
+crepioca,Crepioca,cafe_lanche,1,ampliado
+misto_quente,Misto quente,cafe_lanche,1,ampliado
+sanduiche_natural_de_frango,Sanduíche natural de frango,cafe_lanche,2,ampliado
+torrada_com_abacate_e_ovo,Torrada com abacate e ovo,cafe_lanche,1,ampliado
+iogurte_com_granola_e_frutas,Iogurte com granola e frutas,cafe_lanche,1,ampliado
+mingau_de_aveia,Mingau de aveia,cafe_lanche,1,ampliado
+vitamina_de_abacate,Vitamina de abacate,cafe_lanche,2,ampliado
+suco_verde,Suco verde,cafe_lanche,2,ampliado
+acai_na_tigela,Açaí na tigela,cafe_lanche,2,ampliado
+salada_de_frutas,Salada de frutas,cafe_lanche,6,ampliado
+pudim_de_leite_condensado,Pudim de leite condensado,cafe_lanche,10,ampliado
+brigadeiro,Brigadeiro,cafe_lanche,25,ampliado
+beijinho,Beijinho,cafe_lanche,25,ampliado
+mousse_de_maracuja,Mousse de maracujá,cafe_lanche,8,ampliado
+mousse_de_chocolate,Mousse de chocolate,cafe_lanche,8,ampliado
+arroz_doce,Arroz doce,cafe_lanche,8,ampliado
+canjica_doce,Canjica doce,cafe_lanche,10,ampliado
+curau_de_milho,Curau de milho,cafe_lanche,8,ampliado
+pamonha_doce,Pamonha doce,cafe_lanche,10,ampliado
+quindim,Quindim,cafe_lanche,12,ampliado
+cocada_cremosa,Cocada cremosa,cafe_lanche,10,ampliado
+romeu_e_julieta,Romeu e julieta,cafe_lanche,4,ampliado
+banana_caramelizada_com_canela,Banana caramelizada com canela,cafe_lanche,2,ampliado
+torta_de_limao,Torta de limão,cafe_lanche,10,ampliado
+pave_de_chocolate,Pavê de chocolate,cafe_lanche,12,ampliado
+pastel_de_feira_de_carne,Pastel de feira de carne,cafe_lanche,10,ampliado
+coxinha_de_frango,Coxinha de frango,cafe_lanche,25,ampliado
+esfiha_de_carne,Esfiha de carne,cafe_lanche,20,ampliado
+pao_de_queijo_de_frigideira,Pão de queijo de frigideira,cafe_lanche,1,ampliado
+broa_de_fuba,Broa de fubá,cafe_lanche,12,ampliado
+pinhao_com_bacon,Pinhão com bacon,cafe_lanche,4,ampliado
+pipoca_caseira,Pipoca caseira,cafe_lanche,2,ampliado
+chimarrao_erva_mate,Chimarrão (erva-mate),cafe_lanche,4,ampliado
+cafe_coado,Café coado,cafe_lanche,4,ampliado
+chocolate_quente,Chocolate quente,cafe_lanche,2,ampliado
+gelatina_colorida_com_creme,Gelatina colorida com creme,cafe_lanche,8,ampliado
+sagu_de_vinho,Sagu de vinho,cafe_lanche,8,ampliado
+bolo_de_rolo_caseiro,Bolo de rolo caseiro,cafe_lanche,16,ampliado
+bolacha_de_nata,Bolacha de nata,cafe_lanche,20,ampliado
+rosca_de_polvilho_caseira,Rosca de polvilho caseira,cafe_lanche,10,ampliado
+vitamina_de_banana_com_aveia,Vitamina de banana com aveia,cafe_lanche,2,ampliado

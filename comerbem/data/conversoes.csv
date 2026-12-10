@@ -1,0 +1,83 @@
+ingrediente_id,unidade,qtd_base,observacao
+alho,dente,5,dente médio
+alho,cabeca,50,~10 dentes
+cebola,un,150,média
+cebola_roxa,un,150,média
+tomate,un,120,médio
+batata,un,150,média
+batata_doce,un,200,média
+cenoura,un,120,média
+beterraba,un,150,média
+pimentao,un,150,médio
+abobrinha,un,250,média
+berinjela,un,300,média
+chuchu,un,300,médio
+pepino,un,200,médio
+limao,un,70,limão-taiti médio
+laranja,un,180,média
+banana_prata,un,90,média
+banana_nanica,un,120,média
+maca,un,150,média
+abacate,un,400,médio
+alface,pe,300,pé médio
+cheiro_verde,maco,80,maço de feira
+couve,maco,200,maço de feira
+coentro,maco,50,maço de feira
+pao_frances,un,50,padrão de padaria
+pao_forma,fatia,25,
+arroz_branco,xic,190,cru
+feijao_carioca,xic,180,cru
+feijao_preto,xic,180,cru
+farinha_trigo,xic,120,peneirada
+farinha_mandioca,xic,150,
+acucar_refinado,xic,180,
+acucar_refinado,c_sopa,12,
+aveia,c_sopa,6,
+sal,c_cha,6,
+sal,pitada,0.5,
+manteiga,c_sopa,14,
+manteiga,tablete,200,
+leite_condensado,lata,395,lata/caixinha padrão
+creme_de_leite,caixinha,200,caixinha padrão
+queijo_mucarela,fatia,20,
+queijo_prato,fatia,20,
+presunto,fatia,15,
+ketchup,c_sopa,15,
+mostarda,c_sopa,15,
+maionese,c_sopa,15,
+louro,folha,0.2,
+ostra,dz,12,dúzia
+bisteca_suina,un,200,bisteca média (ampliado)
+manga,un,300,manga média (ampliado)
+maracuja,un,100,polpa de 1 maracujá (ampliado)
+alface,folha,15,folha média (ampliado)
+couve,folha,30,folha média (ampliado)
+fuba,xic,140,(ampliado)
+arroz_parboilizado,xic,190,cru (ampliado)
+amido_milho,c_sopa,8,(ampliado)
+banana_da_terra,un,250,média (ampliado)
+caldo_de_legumes_em_tablete,tablete,9.5,tablete padrão (ampliado)
+caldo_de_camarao_em_tablete,tablete,9.5,tablete padrão (ampliado)
+caldo_de_carne_em_tablete,tablete,9.5,tablete padrão (ampliado)
+caldo_galinha,tablete,9.5,tablete padrão (ampliado)
+feijao_fradinho,xic,180,cru (ampliado)
+feijao_branco,xic,180,cru (ampliado)
+lentilha,xic,190,crua (ampliado)
+farinha_de_milho_amarela,xic,120,(ampliado)
+pao_integral_de_padaria,fatia,30,(ampliado)
+queijo_minas,fatia,30,(ampliado)
+mel_de_abelha,c_sopa,21,(ampliado)
+molho_tomate,xic,250,(ampliado)
+queijo_parmesao,c_sopa,6,ralado (ampliado)
+batata_doce_roxa,un,200,média (ampliado)
+colorau,c_cha,2.5,em pó (ampliado)
+cominho,c_cha,2.5,em pó (ampliado)
+paprica,c_cha,2.5,em pó (ampliado)
+curry_em_po,c_cha,2.5,(ampliado)
+chili_em_po,c_cha,2.5,(ampliado)
+acafrao_da_terra_em_po,c_cha,3,(ampliado)
+paprica_defumada_picante_em_po,c_cha,2.5,(ampliado)
+pimenta_do_reino,pitada,0.3,(ampliado)
+chicoria,maco,100,maço de feira (ampliado)
+manteiga_de_garrafa,c_sopa,13,(ampliado)
+arroz_integral,xic,190,cru (ampliado)
