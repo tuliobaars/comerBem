@@ -91,7 +91,7 @@
         : "Privacidade garantida: cópia limpa sem metadados",
       "ok"
     );
-    passo("visao", roi ? "Lendo região marcada (ROI)…" : "Executando leitura clássica (barras + datas)…");
+    passo("visao", roi ? "Lendo região marcada (ROI)…" : "Executando leitura clássica (datas e rótulo)…");
 
     try {
       const res = await CH.foto.escanear(fonte, {
@@ -115,6 +115,7 @@
       S.balanca = res.balanca || null;
       S.produto = {};
 
+      // BARCODE_SCANNER_PLACEHOLDER
       if (res.gtin) {
         S.produto.gtin = res.gtin;
         const bal = res.balanca || CH.core.parseEtiquetaBalanca(res.gtin);
@@ -122,12 +123,7 @@
           S.balanca = { ...(S.balanca || {}), ...bal };
           if (bal.preco_total != null) S.produto.preco_total = bal.preco_total;
           if (bal.peso_kg != null) S.produto.quantidade = Math.round(bal.peso_kg * 1000);
-          passo("barras", `Etiqueta de balança ${res.gtin}${bal.preco_total != null ? ` · ${CH.fmt.brl(bal.preco_total)}` : ""}`, "ok");
-        } else {
-          passo("barras", `Código de barras ${res.gtin}`, "ok");
         }
-      } else {
-        passo("barras", "Nenhum código EAN/UPC detectado (seguindo pelo texto)", "pulado");
       }
 
       if (res.balanca) {
@@ -437,7 +433,7 @@
       if (S.fase === "inicio") {
         const ajuda = {
           rotulo: "Fotografe a embalagem com a validade visível. Limpeza EXIF + leitura clássica offline.",
-          balanca: "Fotografe a etiqueta térmica da balança (código EAN-13 prefixo 2, peso, total e validade).",
+          balanca: "Fotografe a etiqueta térmica da balança (peso, preço/kg, total e validade).",
           exemplo: "Selecione um rótulo ou etiqueta sintética para validar o leitor 100% offline.",
         }[S.modo];
         corpo = `<p class="ch-lede ch-lede--pequena">${ajuda}</p>${S.modo === "exemplo" ? renderExemplos() : captura}${privBadge}`;

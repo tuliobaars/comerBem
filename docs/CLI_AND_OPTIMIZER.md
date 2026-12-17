@@ -65,7 +65,7 @@ python3 -m comerbem parse-receipt --texto "carne 1kg" --ajustes '{"1": {"ingredi
 - **Review & learning:** Every line gets a status (`pronto`, `revisar`, `incerto`, `nao_reconhecido`, …) and candidate matches. Passing `--aprender` saves user corrections (`ajustes`) as learned synonyms.
 - **HTTP / web:** `POST /api/receipts/parse` and `POST /api/receipts/import` (`recibo.analisar` / `recibo.importar`). In the web UI (**Estoque → Colar cupom**), operation IDs are deterministic so pasting the same receipt twice adds nothing; standalone HTML falls back to a simpler one-item-per-line mode (*"modo simples"*).
 
-## Classical label & barcode vision (`#/escanear` / `scan-label`)
+## Classical label & expiry vision (`#/escanear` / `scan-label`)
 
 ```bash
 python3 -m comerbem scan-label rotulo.png --hoje 2026-11-11 --json
@@ -73,7 +73,7 @@ python3 -m comerbem scan-label --exemplo panceta_balanca_termica --roi 0.05,0.5,
 python3 -m comerbem scan-label foto.jpg --strip-out limpa.jpg
 ```
 
-- **Zero external vision engines:** Pure Python 3.11+ stdlib (`comerbem/vision.py`) + HTML5 Canvas (`web/js/foto.js`, `web/js/escanear.js`) implementing EXIF/GPS inspection and removal, separable greyscale dot-matrix erosion, Otsu & Sauvola adaptive binarization, 1D EAN-13/EAN-8/UPC-A scanline decoding (including Brazilian prefix-2 scale tags), and projection-profile + 12x16 bitmap/4x4 zoning + hole/crossing template matching.
+- **Zero external vision engines:** Pure Python 3.11+ stdlib (`comerbem/vision.py`) + HTML5 Canvas (`web/js/foto.js`, `web/js/escanear.js`) implementing EXIF/GPS inspection and removal, separable greyscale dot-matrix erosion, Otsu & Sauvola adaptive binarization, scale-tag text parsing, interactive ROI cropping, and projection-profile + 12x16 bitmap/4x4 zoning + hole/crossing template matching (`decode_ean_scanlines` is scaffolded via `BARCODE_SCANNER_PLACEHOLDER` in `v0.6.0`).
 - **HTTP API:** `GET /api/vision/samples` (lists or loads the 14 synthetic fixtures from `comerbem/vision_fixtures.py`) and `POST /api/vision/scan` (`{imagem_base64, today, modo, roi}`).
 
 ## World Cuisine Atlas (`#/atlas` / `atlas`)
@@ -204,7 +204,7 @@ comerbem/
 ├── stores.py        Multi-store basket comparison & exact splitting
 ├── meals.py         Catalog, matching, FEFO planner, constrained optimizer, costing & macros
 ├── receipts.py      PT-BR receipt & pantry free-text parser
-├── vision.py        Classical offline label, barcode & EXIF vision engine
+├── vision.py        Classical offline label, expiry & EXIF vision engine (barcode scanlines scaffolded via BARCODE_SCANNER_PLACEHOLDER)
 ├── vision_fixtures.py 14 deterministic synthetic PNG/JPEG label fixtures
 ├── atlas.py         300k BCE-2026 CE World Cuisine Atlas & pantry rescue bridge
 ├── atlas_ingest.py  Offline Atlas corpus validator & local PD text importer

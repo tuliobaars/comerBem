@@ -6,7 +6,7 @@
 
 **Gerencie uma cozinha doméstica sem desperdício e dentro do orçamento — 100% offline, em Python 3.11+ puro (biblioteca padrão + `sqlite3`), sem nenhuma dependência externa.**
 
-O `comerBem` controla o estoque por lote com validade efetiva, lê datas de validade e códigos de barras por visão computacional clássica determinística (`#/escanear` / `scan-label`), importa cupons fiscais brasileiros e anotações livres da despensa, otimiza o cardápio semanal respeitando orçamento e metas de macros, divide a lista de compras entre mercados para economizar mais e conecta sua despensa a um **Atlas Culinário Mundial de 300.000 AEC a 2026 EC** (`#/atlas` / `atlas`) — tudo em HTML/CSS/JS puro (temas **Lumen** e **Neue**, claro/escuro, app instalável no celular e HTML offline de arquivo único) com **4.288 ingredientes**, **280 receitas modernas** e **66 pratos históricos** em **45 regiões** e **9 épocas**.
+O `comerBem` controla o estoque por lote com validade efetiva, lê datas de validade e texto de etiquetas de balança por visão computacional clássica determinística (`#/escanear` / `scan-label`, com `decode_ean_scanlines` preparado via `BARCODE_SCANNER_PLACEHOLDER`), importa cupons fiscais brasileiros e anotações livres da despensa, otimiza o cardápio semanal respeitando orçamento e metas de macros, divide a lista de compras entre mercados para economizar mais e conecta sua despensa a um **Atlas Culinário Mundial de 300.000 AEC a 2026 EC** (`#/atlas` / `atlas`) — tudo em HTML/CSS/JS puro (temas **Lumen** e **Neue**, claro/escuro, app instalável no celular e HTML offline de arquivo único) com **4.288 ingredientes**, **280 receitas modernas** e **66 pratos históricos** em **45 regiões** e **9 épocas**.
 
 ## Início rápido
 
@@ -46,7 +46,7 @@ Defina metas diárias por pessoa em **Metas** (energia, proteína, carboidratos,
 ![Diagrama de arquitetura do comerBem](docs/images/architecture.svg)
 
 - **Zero dependências:** Python 3.11+ puro + `sqlite3` no motor; HTML/CSS/JS puro sem CDNs externas na interface, com CSP estrita e remoção de EXIF de fotos JPEG/PNG sem perda.
-- **Visão clássica offline de rótulos e balanças (`#/escanear` / `scan-label`):** Remoção local de metadados EXIF/GPS, filtro matricial por erosão em escala de cinza, binarização Otsu e Sauvola, leitor 1D EAN-13/EAN-8/UPC-A (incluindo etiquetas de balança prefixo 2), seleção interativa de região (ROI) no canvas e extração determinística de datas sobre 14 amostras sintéticas — sem redes neurais ou dependências externas.
+- **Visão clássica offline de rótulos e validade (`#/escanear` / `scan-label`):** Remoção local de metadados EXIF/GPS, filtro matricial por erosão em escala de cinza, binarização Otsu e Sauvola, seleção interativa de região (ROI) no canvas, leitura de texto de balança e extração determinística de datas sobre 14 amostras sintéticas — sem redes neurais ou dependências externas (`decode_ean_scanlines` fica preparado via `BARCODE_SCANNER_PLACEHOLDER` para a sessão de barras/QR).
 - **Atlas Culinário Mundial (`#/atlas` / `atlas`):** Globo ortográfico 2D em HTML5 Canvas com **9 épocas logarítmicas (300.000 AEC – 2026 EC)**, **45 regiões geográficas** (**11 no Brasil** e **13 na América Latina**), **66 pratos em domínio público / arqueobotânica**, **291 ingredientes com linhagem do Intercâmbio Colombiano** (`284` mapeados ao `comerbem_id`), **151 arestas de substituição** (ponte Dijkstra/BFS para resgate de lotes prestes a vencer), conversor Métrico/Imperial por densidade e comparação lado a lado.
 - **Paridade Python ↔ JS:** A divisão exata entre mercados, o cálculo de conquistas, a visão clássica e o motor do Atlas rodam no Python e no JavaScript, funcionando também no `comerbem-offline.html`.
 - **Integrável:** Use via CLI (`--json`), API Python (`ComerBem`), montagem WSGI (`criar_wsgi`) ou API HTTP com identidade delegada por cabeçalho.
@@ -75,7 +75,7 @@ Rode `serve` na rede de casa (com `--contas` opcional para login multiusuário, 
 
 ```bash
 python3 -m comerbem stock                                               # lotes ativos e validade efetiva
-python3 -m comerbem scan-label --exemplo molho_dotmatrix_foil --json    # visão clássica offline de rótulos e balanças
+python3 -m comerbem scan-label --exemplo molho_dotmatrix_foil --json    # visão clássica offline de rótulos e validade
 python3 -m comerbem atlas rescue --latam                                # casa lotes próximos do vencimento com Brasil/LatAm
 python3 -m comerbem parse-receipt cupom.txt --importar                  # lê e importa cupom ou lista da despensa
 python3 -m comerbem plan --orcamento 120 --proteina-min 70              # otimizador semanal com orçamento e macros

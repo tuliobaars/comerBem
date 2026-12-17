@@ -14,7 +14,6 @@ import pytest
 
 from comerbem.fixtures import build_synthetic_jpeg_with_gps
 from comerbem.meals import load_catalog
-from comerbem.normalize import is_valid_ean, parse_scale_barcode
 from comerbem.storage import MemoryStore, apply_op_once
 from comerbem.vision import (
     ImageBuffer,
@@ -34,12 +33,9 @@ from comerbem.vision import (
     strip_metadata_safely,
 )
 from comerbem.vision_fixtures import (
-    encode_ean_modules,
     encode_jpeg_with_exif,
     get_synthetic_sample,
     list_synthetic_samples,
-    make_ean8,
-    make_ean13,
 )
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
@@ -117,34 +113,12 @@ def test_pure_python_codecs_and_filters() -> None:
     assert set(b_sauv.data).issubset({0, 255})
 
 
-def test_synthetic_barcode_1d_decode_100_percent() -> None:
-    barcode_samples = [s for s in list_synthetic_samples() if s["expected_gtin"] is not None]
-    assert len(barcode_samples) >= 5
-
-    for s in barcode_samples:
-        sample = get_synthetic_sample(s["id"])
-        decoded = decode_ean_scanlines(sample["bytes"])
-        assert decoded, f"Falhou ao decodificar código de barras em {s['id']}"
-        assert decoded[0]["gtin"] == sample["expected_gtin"]
-        assert is_valid_ean(decoded[0]["gtin"])
-        if sample["expected_gtin"].startswith("2"):
-            bal = decoded[0]["balanca"]
-            assert bal is not None
-            assert bal == parse_scale_barcode(sample["expected_gtin"])
-            assert bal["preco_total"] == pytest.approx(sample["expected_preco_total"])
-
-    # Also test explicit 12-digit UPC-A (0-prefixed EAN-13) encoding/decoding
-    upc_ean13 = make_ean13("012345678905")
-    mods = encode_ean_modules(upc_ean13)
-    w, h = 420, 120
-    img = ImageBuffer(w, h, 1, bytearray([250] * (w * h)))
-    for y in range(20, 100):
-        for i, bit in enumerate(mods):
-            if bit:
-                for dx in range(3):
-                    img.data[y * w + 40 + i * 3 + dx] = 15
-    res = decode_ean_scanlines(img)
-    assert res and res[0]["codigo"] == upc_ean13 and res[0]["upc_a"] == upc_ean13[1:]
+def test_barcode_placeholder_stub() -> None:
+    # BARCODE_SCANNER_PLACEHOLDER: stub returns [] cleanly until Session 3 barcode/QR rollout
+    sample = get_synthetic_sample("panceta_balanca_termica")
+    assert decode_ean_scanlines(sample["bytes"]) == []
+    buf = ImageBuffer(64, 32, 1, bytearray([250] * (64 * 32)))
+    assert decode_ean_scanlines(buf) == []
 
 
 def test_synthetic_label_suite_accuracy_at_least_95_percent() -> None:

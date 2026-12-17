@@ -6,7 +6,7 @@
 
 **Run a zero-waste, budget-smart household kitchen — 100% offline in pure Python 3.11+ (stdlib + `sqlite3`) with zero external runtime dependencies.**
 
-`comerBem` tracks pantry stock down to the individual lot and effective expiry date, reads packaging dates and barcodes via deterministic classical computer vision (`#/escanear` / `scan-label`), imports Brazilian supermarket receipts and free-text pantry notes, plans weekly meals under budget and macro constraints, splits shopping lists across stores for maximum savings, and connects your expiring pantry to a **300,000 BCE – 2026 CE World Cuisine Atlas** (`#/atlas` / `atlas`) — all inside a shared vanilla web UI (**Lumen** & **Neue** themes, light/dark, installable phone PWA, plus single-file offline HTML export) with **4,288 ingredients**, **280 modern recipes**, and **66 historical dishes** across **45 regions** and **9 epochs**.
+`comerBem` tracks pantry stock down to the individual lot and effective expiry date, reads packaging expiry dates and scale-tag text via deterministic classical computer vision (`#/escanear` / `scan-label`, with `decode_ean_scanlines` scaffolded via `BARCODE_SCANNER_PLACEHOLDER`), imports Brazilian supermarket receipts and free-text pantry notes, plans weekly meals under budget and macro constraints, splits shopping lists across stores for maximum savings, and connects your expiring pantry to a **300,000 BCE – 2026 CE World Cuisine Atlas** (`#/atlas` / `atlas`) — all inside a shared vanilla web UI (**Lumen** & **Neue** themes, light/dark, installable phone PWA, plus single-file offline HTML export) with **4,288 ingredients**, **280 modern recipes**, and **66 historical dishes** across **45 regions** and **9 epochs**.
 
 ## Quick start
 
@@ -46,7 +46,7 @@ Set per-person daily goals in **Metas** (energy, protein, carbs, fat, fiber, sug
 ![comerBem architecture diagram](docs/images/architecture.svg)
 
 - **Zero external dependencies:** Pure Python 3.11+ stdlib + `sqlite3` on the backend; zero-CDN vanilla HTML/CSS/JS on the frontend with strict CSP and lossless JPEG/PNG EXIF stripping.
-- **Classical offline label & barcode vision (`#/escanear` / `scan-label`):** Pure-Python and HTML5 Canvas EXIF privacy stripping, separable greyscale dot-matrix erosion, Otsu/Sauvola adaptive binarization, 1D EAN-13/EAN-8/UPC-A scanline decoding (including Brazilian prefix-2 scale tags), interactive drag-to-mark ROI re-reading, and projection-profile template date extraction over 14 synthetic label fixtures — zero external engines or neural models.
+- **Classical offline label & expiry vision (`#/escanear` / `scan-label`):** Pure-Python and HTML5 Canvas EXIF privacy stripping, separable greyscale dot-matrix erosion, Otsu/Sauvola adaptive binarization, interactive drag-to-mark ROI re-reading, scale-tag text parsing, and projection-profile template date extraction over 14 synthetic label fixtures — zero external engines or neural models (`decode_ean_scanlines` is scaffolded via `BARCODE_SCANNER_PLACEHOLDER` for the upcoming barcode/QR session).
 - **Deep-time World Cuisine Atlas (`#/atlas` / `atlas`):** Interactive 2D Canvas orthographic globe across **9 logarithmic epochs (300,000 BCE – 2026 CE)**, **45 geographic pins** (with **11 Brazil** and **13 Latin America** nodes), **66 Public Domain / archaeobotanical dishes**, **291 Columbian Exchange-tagged ingredients** (`284` mapped to `comerbem_id`), **151 substitution edges** (Dijkstra/BFS multi-hop bridge from expiring pantry lots), Metric/Imperial density scaling, and side-by-side era comparison.
 - **Engine + UI parity:** The exact multi-store split, gamification progress, classical vision, and Atlas substitution/rescue engines run in both Python and JavaScript so everything also works offline in `comerbem-offline.html`.
 - **Embeddable:** Use via CLI (`--json`), Python facade (`ComerBem`), WSGI mount (`criar_wsgi`), or HTTP API with delegated proxy headers.
@@ -75,7 +75,7 @@ Run `serve` on your home network (with optional `--contas` for multi-user logins
 
 ```bash
 python3 -m comerbem stock                                               # active lots & effective expiry
-python3 -m comerbem scan-label --exemplo molho_dotmatrix_foil --json    # classical offline label & barcode vision
+python3 -m comerbem scan-label --exemplo molho_dotmatrix_foil --json    # classical offline label & expiry vision
 python3 -m comerbem atlas rescue --latam                                # match expiring pantry to Brazil/LatAm dishes
 python3 -m comerbem parse-receipt cupom.txt --importar                  # parse & import receipt/pantry text
 python3 -m comerbem plan --orcamento 120 --proteina-min 70              # constrained weekly meal optimizer

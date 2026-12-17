@@ -37,5 +37,5 @@ All culinary recipes and ingredient histories in `epochs.json`, `regions_pins.js
 
 ## 5. Synthetic Test & Vision Fixtures
 
-- **Label & Barcode Fixtures (`comerbem/vision_fixtures.py`)**: 100% programmatically generated synthetic PNG and EXIF-tagged JPEG images (zero third-party or commercial packaging photographs).
+- **Synthetic Label & Expiry Fixtures (`comerbem/vision_fixtures.py`)**: 100% programmatically generated synthetic PNG and EXIF-tagged JPEG images (zero third-party or commercial packaging photographs).
 - **Household, Store & Receipt Fixtures (`comerbem/fixtures.py`, `comerbem/exemplo.py`, `tests/fixtures/`)**: 100% synthetic Brazilian household scenarios, fictitious store names (`Mercado Norte`, `Super Centro`, `Atacado Sul`, `Feira Exemplo`), and RFC-2606 `@example.com` addresses.

@@ -15,70 +15,12 @@ from typing import Any
 
 from comerbem.vision import (
     _BASE_FONT_7X11,
-    _EAN_G_RUNS,
-    _EAN_L_RUNS,
-    _EAN13_PARITY,
     _ZIGZAG_ORDER,
     ImageBuffer,
     encode_png,
 )
 
-# Reverse parity lookup: first digit -> tuple of 6 parities (0=L, 1=G)
-_FIRST_DIGIT_PARITY: dict[str, tuple[int, ...]] = {v: k for k, v in _EAN13_PARITY.items()}
-
-
-def compute_ean_check_digit(body: str) -> str:
-    """Compute the standard GS1 modulo-10 check digit for 7, 11, or 12-digit body."""
-    nums = [int(ch) for ch in body]
-    total = sum(d * (3 if idx % 2 == 0 else 1) for idx, d in enumerate(reversed(nums)))
-    return str((10 - (total % 10)) % 10)
-
-
-def make_ean13(prefix12: str) -> str:
-    assert len(prefix12) == 12 and prefix12.isdigit()
-    return prefix12 + compute_ean_check_digit(prefix12)
-
-
-def make_ean8(prefix7: str) -> str:
-    assert len(prefix7) == 7 and prefix7.isdigit()
-    return prefix7 + compute_ean_check_digit(prefix7)
-
-
-def _runs_to_bits(runs: tuple[int, int, int, int], start_bar: int) -> list[int]:
-    bits: list[int] = []
-    cur = start_bar
-    for r in runs:
-        bits.extend([cur] * r)
-        cur = 1 - cur
-    return bits
-
-
-def encode_ean_modules(code: str) -> list[int]:
-    """Encode an 8-digit EAN-8 or 13-digit EAN-13 into 67 or 95 binary modules (1=bar, 0=space)."""
-    if len(code) == 13:
-        mods: list[int] = [1, 0, 1]  # start guard
-        parities = _FIRST_DIGIT_PARITY[code[0]]
-        for idx in range(6):
-            d = int(code[1 + idx])
-            runs = _EAN_G_RUNS[d] if parities[idx] else _EAN_L_RUNS[d]
-            mods.extend(_runs_to_bits(runs, start_bar=0))
-        mods.extend([0, 1, 0, 1, 0])  # center guard
-        for idx in range(6):
-            d = int(code[7 + idx])
-            # R-code has exact same run-lengths as L-code, starting with bar (1)
-            mods.extend(_runs_to_bits(_EAN_L_RUNS[d], start_bar=1))
-        mods.extend([1, 0, 1])  # end guard
-        return mods
-    if len(code) == 8:
-        mods = [1, 0, 1]
-        for idx in range(4):
-            mods.extend(_runs_to_bits(_EAN_L_RUNS[int(code[idx])], start_bar=0))
-        mods.extend([0, 1, 0, 1, 0])
-        for idx in range(4):
-            mods.extend(_runs_to_bits(_EAN_L_RUNS[int(code[4 + idx])], start_bar=1))
-        mods.extend([1, 0, 1])
-        return mods
-    raise ValueError(f"Código EAN deve ter 8 ou 13 dígitos: {code}")
+# BARCODE_SCANNER_PLACEHOLDER: 1D EAN barcode rendering removed from fixtures for v0.6.0.
 
 
 # ---------------------------------------------------------------------------
@@ -183,24 +125,7 @@ def _draw_text(
         cx += 7 * step + spacing * max(1, scale // 2)
 
 
-def _draw_barcode(
-    img: ImageBuffer,
-    code: str,
-    x: int,
-    y: int,
-    *,
-    module_w: int = 3,
-    bar_h: int = 56,
-    fg: tuple[int, int, int] = (15, 15, 15),
-    bg: tuple[int, int, int] | None = (250, 250, 250),
-) -> None:
-    mods = encode_ean_modules(code)
-    total_w = len(mods) * module_w
-    if bg is not None:
-        _draw_rect(img, x - 12, y - 6, total_w + 24, bar_h + 12, bg)
-    for idx, bit in enumerate(mods):
-        if bit:
-            _draw_rect(img, x + idx * module_w, y, module_w, bar_h, fg)
+# BARCODE_SCANNER_PLACEHOLDER: _draw_barcode removed until Session 3 barcode/QR rollout.
 
 
 # ---------------------------------------------------------------------------
@@ -445,25 +370,21 @@ def _build_fixture_catalog() -> dict[str, dict[str, Any]]:
     _draw_text(img4, "QUEIJO MUCARELA", 24, 24, scale=3, color=(45, 30, 10))
     _draw_text(img4, "VENC 15-12-2026", 24, 94, scale=3, color=(20, 20, 20), dot_matrix=True)
 
-    # 5. Thermal supermarket scale tag: Panceta with valid prefix-2 EAN-13 (2065840014899)
-    ean_panceta = "2065840014899"
-    img5 = _create_canvas(500, 320, (248, 248, 245), seed=505, noise=5)
-    _draw_box_border(img5, 10, 10, 480, 300, (40, 40, 40), thickness=2)
+    # 5. Thermal supermarket scale tag: Panceta (BARCODE_SCANNER_PLACEHOLDER)
+    img5 = _create_canvas(500, 250, (248, 248, 245), seed=505, noise=5)
+    _draw_box_border(img5, 10, 10, 480, 230, (40, 40, 40), thickness=2)
     _draw_text(img5, "PANCETA CORTE SUL", 26, 24, scale=3, color=(15, 15, 15))
     _draw_text(img5, "PESO 0,482 KG", 26, 78, scale=2, color=(20, 20, 20))
     _draw_text(img5, "R$/KG 30,89  TOTAL 14,89", 26, 114, scale=2, color=(20, 20, 20))
     _draw_text(img5, "VAL 20/01/2027", 26, 154, scale=3, color=(15, 15, 15))
-    _draw_barcode(img5, ean_panceta, 70, 214, module_w=3, bar_h=72)
 
-    # 6. Thermal supermarket scale tag: Peito de Frango with valid prefix-2 EAN-13
-    ean_frango = make_ean13("201234001947")
-    img6 = _create_canvas(500, 320, (244, 246, 248), seed=606, noise=6)
-    _draw_box_border(img6, 10, 10, 480, 300, (35, 35, 35), thickness=2)
+    # 6. Thermal supermarket scale tag: Peito de Frango (BARCODE_SCANNER_PLACEHOLDER)
+    img6 = _create_canvas(500, 250, (244, 246, 248), seed=606, noise=6)
+    _draw_box_border(img6, 10, 10, 480, 230, (35, 35, 35), thickness=2)
     _draw_text(img6, "PEITO DE FRANGO", 26, 24, scale=3, color=(15, 15, 15))
     _draw_text(img6, "PESO 0,850 KG", 26, 78, scale=2, color=(20, 20, 20))
     _draw_text(img6, "R$/KG 22,90  TOTAL 19,47", 26, 114, scale=2, color=(20, 20, 20))
     _draw_text(img6, "VAL 18/11/2026", 26, 154, scale=3, color=(15, 15, 15))
-    _draw_barcode(img6, ean_frango, 70, 214, module_w=3, bar_h=72)
 
     # 7. Dual FAB + VAL dates on light blue carton
     img7 = _create_canvas(460, 220, (205, 226, 244), seed=707, noise=9, gradient=(-16, -12, -8))
@@ -476,20 +397,16 @@ def _build_fixture_catalog() -> dict[str, dict[str, Any]]:
     _draw_text(img8, "MANTEIGA EXTRA", 24, 24, scale=3, color=(102, 100, 92))
     _draw_text(img8, "VAL 14/04/2027", 24, 96, scale=3, color=(95, 92, 85))
 
-    # 9. Rotated 90 deg CW with valid EAN-13
-    ean_arroz = make_ean13("789610250381")
-    img9_base = _create_canvas(460, 250, (245, 243, 236), seed=909, noise=6)
+    # 9. Rotated 90 deg CW label
+    img9_base = _create_canvas(460, 180, (245, 243, 236), seed=909, noise=6)
     _draw_text(img9_base, "ARROZ BRANCO", 24, 20, scale=3, color=(20, 20, 20))
-    _draw_text(img9_base, "VAL 10/08/2027", 24, 78, scale=3, color=(15, 15, 15))
-    _draw_barcode(img9_base, ean_arroz, 55, 146, module_w=3, bar_h=68)
+    _draw_text(img9_base, "VAL 10/08/2027", 24, 86, scale=3, color=(15, 15, 15))
     img9 = img9_base.rotate_90_cw()
 
-    # 10. Rotated 180 deg with valid EAN-13
-    ean_feijao = make_ean13("789100031550")
-    img10_base = _create_canvas(460, 250, (238, 228, 214), seed=1010, noise=7)
+    # 10. Rotated 180 deg label
+    img10_base = _create_canvas(460, 180, (238, 228, 214), seed=1010, noise=7)
     _draw_text(img10_base, "FEIJAO PRETO", 24, 20, scale=3, color=(25, 18, 12))
-    _draw_text(img10_base, "VENC 22/09/2027", 24, 78, scale=3, color=(18, 15, 12))
-    _draw_barcode(img10_base, ean_feijao, 55, 146, module_w=3, bar_h=68)
+    _draw_text(img10_base, "VENC 22/09/2027", 24, 86, scale=3, color=(18, 15, 12))
     img10 = img10_base.rotate_180()
 
     # 11. Cluttered label with lower-right ROI target
@@ -510,12 +427,10 @@ def _build_fixture_catalog() -> dict[str, dict[str, Any]]:
     _draw_text(img13, "FARINHA TRIGO", 24, 24, scale=3, color=(30, 25, 20))
     _draw_text(img13, "VAL 12072027", 24, 96, scale=3, color=(18, 18, 18))
 
-    # 14. Synthetic JPEG with EXIF (GPS, camera, timestamp) + EAN-8 barcode + VAL 28/02/2027
-    ean_sardinha = make_ean8("7891234")
-    img14 = _create_canvas(440, 256, (236, 240, 244), seed=1414, noise=5)
+    # 14. Synthetic JPEG with EXIF (GPS, camera, timestamp) + VAL 28/02/2027
+    img14 = _create_canvas(440, 184, (236, 240, 244), seed=1414, noise=5)
     _draw_text(img14, "SARDINHA OLEO", 24, 20, scale=3, color=(20, 25, 35))
-    _draw_text(img14, "VAL 28/02/2027", 24, 78, scale=3, color=(15, 15, 15))
-    _draw_barcode(img14, ean_sardinha, 90, 146, module_w=3, bar_h=68)
+    _draw_text(img14, "VAL 28/02/2027", 24, 86, scale=3, color=(15, 15, 15))
 
     specs: list[dict[str, Any]] = [
         {
@@ -576,7 +491,7 @@ def _build_fixture_catalog() -> dict[str, dict[str, Any]]:
         },
         {
             "id": "panceta_balanca_termica",
-            "titulo": "Etiqueta térmica de balança: Panceta (EAN-13 prefixo 2)",
+            "titulo": "Etiqueta térmica de balança: Panceta",
             "modo": "balanca",
             "formato": "png",
             "bytes": encode_png(img5),
@@ -584,7 +499,7 @@ def _build_fixture_catalog() -> dict[str, dict[str, Any]]:
             "height": img5.height,
             "expected_validade": "2027-01-20",
             "expected_fabricacao": None,
-            "expected_gtin": ean_panceta,
+            "expected_gtin": None,
             "expected_preco_total": 14.89,
             "expected_peso_kg": 0.482,
             "expected_ingrediente": "panceta",
@@ -592,7 +507,7 @@ def _build_fixture_catalog() -> dict[str, dict[str, Any]]:
         },
         {
             "id": "frango_balanca_peso",
-            "titulo": "Etiqueta térmica de balança: Peito de frango (EAN-13 prefixo 2)",
+            "titulo": "Etiqueta térmica de balança: Peito de frango",
             "modo": "balanca",
             "formato": "png",
             "bytes": encode_png(img6),
@@ -600,7 +515,7 @@ def _build_fixture_catalog() -> dict[str, dict[str, Any]]:
             "height": img6.height,
             "expected_validade": "2026-11-18",
             "expected_fabricacao": None,
-            "expected_gtin": ean_frango,
+            "expected_gtin": None,
             "expected_preco_total": 19.47,
             "expected_peso_kg": 0.850,
             "expected_ingrediente": "peito_frango",
@@ -636,7 +551,7 @@ def _build_fixture_catalog() -> dict[str, dict[str, Any]]:
         },
         {
             "id": "arroz_rotated_90",
-            "titulo": "Arroz branco (rotacionado 90° + EAN-13)",
+            "titulo": "Arroz branco (rotacionado 90°)",
             "modo": "rotulo",
             "formato": "png",
             "bytes": encode_png(img9),
@@ -644,13 +559,13 @@ def _build_fixture_catalog() -> dict[str, dict[str, Any]]:
             "height": img9.height,
             "expected_validade": "2027-08-10",
             "expected_fabricacao": None,
-            "expected_gtin": ean_arroz,
+            "expected_gtin": None,
             "expected_ingrediente": "arroz_branco",
             "roi": None,
         },
         {
             "id": "feijao_rotated_180",
-            "titulo": "Feijão preto (ponta-cabeça 180° + EAN-13)",
+            "titulo": "Feijão preto (ponta-cabeça 180°)",
             "modo": "rotulo",
             "formato": "png",
             "bytes": encode_png(img10),
@@ -658,7 +573,7 @@ def _build_fixture_catalog() -> dict[str, dict[str, Any]]:
             "height": img10.height,
             "expected_validade": "2027-09-22",
             "expected_fabricacao": None,
-            "expected_gtin": ean_feijao,
+            "expected_gtin": None,
             "expected_ingrediente": "feijao_preto",
             "roi": None,
         },
@@ -706,7 +621,7 @@ def _build_fixture_catalog() -> dict[str, dict[str, Any]]:
         },
         {
             "id": "sardinha_ean8_jpeg",
-            "titulo": "Sardinha (JPEG sintético com EXIF + EAN-8)",
+            "titulo": "Sardinha (JPEG sintético com EXIF)",
             "modo": "rotulo",
             "formato": "jpeg",
             "bytes": encode_jpeg_with_exif(img14, quality=96, orientation=1, include_exif=True),
@@ -714,7 +629,7 @@ def _build_fixture_catalog() -> dict[str, dict[str, Any]]:
             "height": img14.height,
             "expected_validade": "2027-02-28",
             "expected_fabricacao": None,
-            "expected_gtin": ean_sardinha,
+            "expected_gtin": None,
             "expected_ingrediente": "sardinha",
             "has_exif": True,
             "roi": None,
@@ -751,11 +666,7 @@ def get_synthetic_sample(sample_id: str) -> dict[str, Any]:
 
 
 __all__ = [
-    "compute_ean_check_digit",
-    "encode_ean_modules",
     "encode_jpeg_with_exif",
     "get_synthetic_sample",
     "list_synthetic_samples",
-    "make_ean13",
-    "make_ean8",
 ]

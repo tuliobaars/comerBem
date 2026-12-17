@@ -183,117 +183,10 @@ CH.foto = (() => {
     return out;
   }
 
-  // ---------- 3. Pure-JS 1D Barcode Scanline Decoder (EAN-13, EAN-8, UPC-A) ----------
-  const L_RUNS = [[3,2,1,1],[2,2,2,1],[2,1,2,2],[1,4,1,1],[1,1,3,2],[1,2,3,1],[1,1,1,4],[1,3,1,2],[1,2,1,3],[3,1,1,2]];
-  const G_RUNS = L_RUNS.map((p) => [...p].reverse());
-  const PARIDADE = { "000000": "0", "001011": "1", "001101": "2", "001110": "3", "010011": "4",
-                     "011001": "5", "011100": "6", "010101": "7", "010110": "8", "011010": "9" };
-
-  function decodificarDigito(r, allowG) {
-    const tot = r[0] + r[1] + r[2] + r[3];
-    if (tot < 4) return null;
-    const sc = 7 / tot, n = r.map((v) => v * sc), e1 = n[0] + n[1], e2 = n[1] + n[2];
-    let best = null;
-    const tentar = (tab, par) => {
-      for (let d = 0; d < 10; d++) {
-        const p = tab[d];
-        const err = Math.abs(e1 - (p[0] + p[1])) + Math.abs(e2 - (p[1] + p[2]))
-          + 0.35 * (Math.abs(n[0] - p[0]) + Math.abs(n[1] - p[1]) + Math.abs(n[2] - p[2]) + Math.abs(n[3] - p[3]));
-        if (!best || err < best.err) best = { d: String(d), par, err };
-      }
-    };
-    tentar(L_RUNS, "0");
-    if (allowG) tentar(G_RUNS, "1");
-    return best && best.err <= 2.4 ? best : null;
-  }
-
-  function scanlineRuns(vals) {
-    const n = vals.length, win = Math.max(16, Math.min(64, (n / 10) | 0)), half = win >> 1;
-    const bits = new Uint8Array(n);
-    for (let i = 0; i < n; i++) {
-      let lo = 255, hi = 0;
-      const a = Math.max(0, i - half), b = Math.min(n, i + half + 1);
-      for (let j = a; j < b; j++) { if (vals[j] < lo) lo = vals[j]; if (vals[j] > hi) hi = vals[j]; }
-      bits[i] = hi - lo >= 22 && vals[i] < (lo + hi) * 0.5 ? 1 : 0;
-    }
-    return [bits, Uint8Array.from(bits).reverse()];
-  }
-
-  const guardOk = (a, b, c) => {
-    const lo = Math.min(a, b, c), hi = Math.max(a, b, c);
-    return lo >= 1 && hi <= Math.max(2, Math.round(2.6 * lo));
-  };
-
-  function runsDeBits(bits) {
-    const out = [];
-    let cur = bits[0], cnt = 1;
-    for (let i = 1; i < bits.length; i++) {
-      if (bits[i] === cur) cnt++;
-      else { out.push([cur, cnt]); cur = bits[i]; cnt = 1; }
-    }
-    out.push([cur, cnt]);
-    return out;
-  }
-
-  function decodificarBarras(fonte) {
-    const c = paraCanvas(fonte, 1600), w = c.width, h = c.height;
-    const d = ctx2d(c).getImageData(0, 0, w, h).data;
-    const gray = new Uint8Array(w * h);
-    for (let i = 0, p = 0; i < gray.length; i++, p += 4) gray[i] = (77 * d[p] + 150 * d[p + 1] + 29 * d[p + 2]) >> 8;
-    const votos = new Map();
-    const registrar = (fmt, cod) => {
-      if (!CH.core.eanValido(cod)) return;
-      const cur = votos.get(cod) || { formato: fmt, codigo: cod, gtin: cod, balanca: CH.core.parseEtiquetaBalanca(cod), votos: 0 };
-      cur.votos++; votos.set(cod, cur);
-    };
-    const tentarLinha = (vals) => {
-      for (const bits of scanlineRuns(vals)) {
-        const runs = runsDeBits(bits), nr = runs.length;
-        for (let i = 0; i < nr; i++) {
-          if (runs[i][0] !== 1) continue;
-          if (i + 59 <= nr) {
-            const L = []; for (let k = 0; k < 59; k++) L.push(runs[i + k][1]);
-            if (guardOk(L[0], L[1], L[2]) && guardOk(L[56], L[57], L[58])) {
-              const unit = (L[0] + L[1] + L[2] + L[27] + L[28] + L[29] + L[30] + L[31] + L[56] + L[57] + L[58]) / 11;
-              const qL = i === 0 || (runs[i - 1][0] === 0 && runs[i - 1][1] >= Math.max(2, Math.floor(2.5 * unit)));
-              const qR = i + 59 === nr || (runs[i + 59][0] === 0 && runs[i + 59][1] >= Math.max(2, Math.floor(2.5 * unit)));
-              if (unit >= 0.9 && qL && qR) {
-                let ok = true, esq = "", par = "", dir = "";
-                for (let j = 0; j < 6 && ok; j++) { const r = decodificarDigito(L.slice(3 + j * 4, 7 + j * 4), true); if (!r) ok = false; else { esq += r.d; par += r.par; } }
-                if (ok && PARIDADE[par]) {
-                  for (let j = 0; j < 6 && ok; j++) { const r = decodificarDigito(L.slice(32 + j * 4, 36 + j * 4), false); if (!r) ok = false; else dir += r.d; }
-                  if (ok) { const cod = PARIDADE[par] + esq + dir; registrar(cod.startsWith("0") ? "UPC-A" : "EAN-13", cod); }
-                }
-              }
-            }
-          }
-          if (i + 43 <= nr) {
-            const L = []; for (let k = 0; k < 43; k++) L.push(runs[i + k][1]);
-            if (guardOk(L[0], L[1], L[2]) && guardOk(L[40], L[41], L[42])) {
-              const unit = (L[0] + L[1] + L[2] + L[19] + L[20] + L[21] + L[22] + L[23] + L[40] + L[41] + L[42]) / 11;
-              const qL = i === 0 || (runs[i - 1][0] === 0 && runs[i - 1][1] >= Math.max(2, Math.floor(2.5 * unit)));
-              const qR = i + 43 === nr || (runs[i + 43][0] === 0 && runs[i + 43][1] >= Math.max(2, Math.floor(2.5 * unit)));
-              if (unit >= 0.9 && qL && qR) {
-                let ok = true, esq = "", dir = "";
-                for (let j = 0; j < 4 && ok; j++) { const r = decodificarDigito(L.slice(3 + j * 4, 7 + j * 4), false); if (!r) ok = false; else esq += r.d; }
-                for (let j = 0; j < 4 && ok; j++) { const r = decodificarDigito(L.slice(24 + j * 4, 28 + j * 4), false); if (!r) ok = false; else dir += r.d; }
-                if (ok) registrar("EAN-8", esq + dir);
-              }
-            }
-          }
-        }
-      }
-    };
-    const sy = Math.max(1, (h / 40) | 0), sx = Math.max(1, (w / 40) | 0);
-    for (let y = 0; y < h; y += sy) tentarLinha(gray.subarray(y * w, (y + 1) * w));
-    for (let x = 0; x < w; x += sx) {
-      const col = new Uint8Array(h);
-      for (let y = 0; y < h; y++) col[y] = gray[y * w + x];
-      tentarLinha(col);
-    }
-    return [...votos.values()]
-      .filter((v) => v.votos >= (v.formato === "EAN-8" ? 3 : 2))
-      .sort((a, b) => (b.codigo.length - a.codigo.length) || (b.votos - a.votos));
+  // ---------- 3. BARCODE_SCANNER_PLACEHOLDER ----------
+  function decodificarBarras(/* fonte */) {
+    // BARCODE_SCANNER_PLACEHOLDER
+    return [];
   }
 
   // ---------- 4. Lightweight Classical Projection + 12x16 / 4x4 Template Reader ----------
@@ -501,20 +394,15 @@ CH.foto = (() => {
       } catch (e) { /* fallback to pure-JS device pipeline */ }
     }
 
-    progresso("Lendo código de barras no aparelho…");
-    const barras = decodificarBarras(img);
-    const gtin = barras.length ? barras[0].gtin : null;
-    let balanca = barras.length ? barras[0].balanca : null;
+    // BARCODE_SCANNER_PLACEHOLDER
+    const gtin = null;
+    let balanca = null;
     const ocr = lerRotuloLocal(img, { hoje, roi, progresso });
     const balTxt = CH.core.lerBalancaTexto(ocr.texto || "");
     if (balTxt.pesoKg != null || balTxt.precoKg != null || balTxt.total != null) {
-      balanca = { ...(balanca || {}), peso_kg: balTxt.pesoKg, preco_kg: balTxt.precoKg, total: balTxt.total, consistente: balTxt.consistente };
+      balanca = { peso_kg: balTxt.pesoKg, preco_kg: balTxt.precoKg, total: balTxt.total, consistente: balTxt.consistente };
     }
     let produto = null;
-    if (gtin && CH.loja && CH.loja.get().produtos && CH.loja.get().produtos[gtin]) {
-      const k = CH.loja.get().produtos[gtin];
-      produto = { ingrediente_id: k.ingrediente_id, nome: CH.dados.nomeIng(k.ingrediente_id), escore: 1, via: "gtin" };
-    }
     if (!produto && ocr.linhas) {
       const ordenadas = [...ocr.linhas].sort((a, b) => b.altura - a.altura);
       for (const l of ordenadas) {
@@ -535,7 +423,7 @@ CH.foto = (() => {
       balanca,
       produto_sugerido: produto,
       texto: ocr.texto || "",
-      passos: [{ etapa: "A:barras", codigos: barras.map((b) => b.codigo), gtin }, ...(ocr.passos || [])],
+      passos: [...(ocr.passos || [])],
       meta_removida: meta,
       receitas_sugeridas: [],
       atlas_sugestoes: [],

@@ -267,7 +267,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_scan = sub.add_parser(
         "scan-label",
-        help="Lê validade, código de barras e etiqueta de balança de uma imagem (visão clássica 100%% offline).",
+        help="Lê validade e texto de etiqueta de balança de uma imagem (visão clássica 100%% offline).",
     )
     p_scan.add_argument("caminho", nargs="?", default=None, help="Caminho da imagem (PNG/JPEG/PGM/PPM).")
     p_scan.add_argument("--exemplo", default=None, help="ID de uma amostra sintética (ex.: molho_dotmatrix_foil).")

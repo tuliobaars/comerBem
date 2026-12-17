@@ -1024,266 +1024,15 @@ def binarize_sauvola(
 
 
 # ---------------------------------------------------------------------------
-# 1D Barcode Scanline Decoder (EAN-13, EAN-8, UPC-A)
+# BARCODE_SCANNER_PLACEHOLDER: 1D Barcode Scanline Decoder stubbed for Session 3
 # ---------------------------------------------------------------------------
-
-# Digit run-length patterns (7 modules per digit across 4 alternating runs)
-_EAN_L_RUNS: tuple[tuple[int, int, int, int], ...] = (
-    (3, 2, 1, 1),  # 0
-    (2, 2, 2, 1),  # 1
-    (2, 1, 2, 2),  # 2
-    (1, 4, 1, 1),  # 3
-    (1, 1, 3, 2),  # 4
-    (1, 2, 3, 1),  # 5
-    (1, 1, 1, 4),  # 6
-    (1, 3, 1, 2),  # 7
-    (1, 2, 1, 3),  # 8
-    (3, 1, 1, 2),  # 9
-)
-
-# G-code is reverse of L-code (in run lengths)
-_EAN_G_RUNS: tuple[tuple[int, int, int, int], ...] = tuple(tuple(reversed(p)) for p in _EAN_L_RUNS)
-
-# Parity map for first digit of EAN-13 (0=L, 1=G)
-_EAN13_PARITY: dict[tuple[int, ...], str] = {
-    (0, 0, 0, 0, 0, 0): "0",
-    (0, 0, 1, 0, 1, 1): "1",
-    (0, 0, 1, 1, 0, 1): "2",
-    (0, 0, 1, 1, 1, 0): "3",
-    (0, 1, 0, 0, 1, 1): "4",
-    (0, 1, 1, 0, 0, 1): "5",
-    (0, 1, 1, 1, 0, 0): "6",
-    (0, 1, 0, 1, 0, 1): "7",
-    (0, 1, 0, 1, 1, 0): "8",
-    (0, 1, 1, 0, 1, 0): "9",
-}
-
-
-def _decode_digit_runs(runs: list[int], allow_g: bool) -> tuple[str, int, float] | None:
-    """Decode one 4-run (7-module) EAN digit using bar+space edge-to-edge invariants.
-
-    Returns ``(digit_char, parity_0L_1G, error)`` or ``None``.
-    """
-    total = sum(runs)
-    if total < 4:
-        return None
-    scale = 7.0 / total
-    n0, n1, n2, n3 = runs[0] * scale, runs[1] * scale, runs[2] * scale, runs[3] * scale
-    # Edge-to-edge invariants (e1 = r0+r1, e2 = r1+r2) resist bar-width growth/shrinkage
-    e1 = n0 + n1
-    e2 = n1 + n2
-
-    best: tuple[str, int, float] | None = None
-    for d, pat in enumerate(_EAN_L_RUNS):
-        pe1 = pat[0] + pat[1]
-        pe2 = pat[1] + pat[2]
-        err = abs(e1 - pe1) + abs(e2 - pe2) + 0.35 * (
-            abs(n0 - pat[0]) + abs(n1 - pat[1]) + abs(n2 - pat[2]) + abs(n3 - pat[3])
-        )
-        if best is None or err < best[2]:
-            best = (str(d), 0, err)
-    if allow_g:
-        for d, pat in enumerate(_EAN_G_RUNS):
-            pe1 = pat[0] + pat[1]
-            pe2 = pat[1] + pat[2]
-            err = abs(e1 - pe1) + abs(e2 - pe2) + 0.35 * (
-                abs(n0 - pat[0]) + abs(n1 - pat[1]) + abs(n2 - pat[2]) + abs(n3 - pat[3])
-            )
-            if best is None or err < best[2]:
-                best = (str(d), 1, err)
-    if best is None or best[2] > 2.4:
-        return None
-    return best
-
-
-def _scanline_binarize_adaptive(line: list[int]) -> list[int]:
-    """Local sliding min/max midpoint binarization for a 1D scanline (1 = dark bar, 0 = space)."""
-    n = len(line)
-    if n < 30:
-        return []
-    win = max(16, min(64, n // 10))
-    half = win // 2
-    out = [0] * n
-    # Prefix min/max or sliding blocks
-    for i in range(n):
-        a = 0 if i < half else i - half
-        b = n if i + half >= n else i + half + 1
-        seg = line[a:b]
-        lo = min(seg)
-        hi = max(seg)
-        if hi - lo < 22:
-            out[i] = 0
-        else:
-            out[i] = 1 if line[i] < (lo + hi) * 0.5 else 0
-    return out
-
-
-def _run_lengths(bits: list[int]) -> list[tuple[int, int]]:
-    """Convert binary scanline into [(value, length), ...]."""
-    if not bits:
-        return []
-    runs: list[tuple[int, int]] = []
-    cur = bits[0]
-    cnt = 1
-    for v in bits[1:]:
-        if v == cur:
-            cnt += 1
-        else:
-            runs.append((cur, cnt))
-            cur = v
-            cnt = 1
-    runs.append((cur, cnt))
-    return runs
-
-
-def _guard_ok(r0: int, r1: int, r2: int) -> bool:
-    lo = min(r0, r1, r2)
-    hi = max(r0, r1, r2)
-    return lo >= 1 and hi <= max(2, int(2.6 * lo + 0.5))
-
-
-def _center_guard_ok(r: list[int], unit: float) -> bool:
-    if len(r) != 5:
-        return False
-    lo = min(r)
-    hi = max(r)
-    return lo >= 1 and hi <= max(2, int(2.6 * lo + 0.5)) and abs((sum(r) / 5.0) - unit) <= max(1.5, 0.7 * unit)
-
-
-def _decode_runs_1d(runs: list[tuple[int, int]]) -> list[tuple[str, str]]:
-    """Attempt EAN-13 (59 runs) and EAN-8 (43 runs) decoding from a single run-length stream."""
-    found: list[tuple[str, str]] = []
-    nr = len(runs)
-    for idx in range(nr):
-        val, r0 = runs[idx]
-        if val != 1:
-            continue
-        # EAN-13: 59 runs (start 3 + left 24 + mid 5 + right 24 + end 3) + quiet zones
-        if idx + 59 <= nr:
-            lens = [runs[idx + k][1] for k in range(59)]
-            if _guard_ok(lens[0], lens[1], lens[2]) and _guard_ok(lens[56], lens[57], lens[58]):
-                unit = (sum(lens[0:3]) + sum(lens[27:32]) + sum(lens[56:59])) / 11.0
-                q_left = idx == 0 or (runs[idx - 1][0] == 0 and runs[idx - 1][1] >= max(2, int(2.5 * unit)))
-                q_right = (idx + 59 == nr) or (runs[idx + 59][0] == 0 and runs[idx + 59][1] >= max(2, int(2.5 * unit)))
-                if unit >= 0.9 and q_left and q_right and _center_guard_ok(lens[27:32], unit):
-                    left_digits: list[str] = []
-                    parities: list[int] = []
-                    ok = True
-                    for d_i in range(6):
-                        res = _decode_digit_runs(lens[3 + d_i * 4 : 7 + d_i * 4], allow_g=True)
-                        if res is None:
-                            ok = False
-                            break
-                        left_digits.append(res[0])
-                        parities.append(res[1])
-                    if ok and tuple(parities) in _EAN13_PARITY:
-                        first_digit = _EAN13_PARITY[tuple(parities)]
-                        right_digits: list[str] = []
-                        for d_i in range(6):
-                            res = _decode_digit_runs(lens[32 + d_i * 4 : 36 + d_i * 4], allow_g=False)
-                            if res is None:
-                                ok = False
-                                break
-                            right_digits.append(res[0])
-                        if ok:
-                            code = first_digit + "".join(left_digits) + "".join(right_digits)
-                            if is_valid_ean(code):
-                                fmt = "UPC-A" if code.startswith("0") else "EAN-13"
-                                found.append((fmt, code))
-        # EAN-8: 43 runs (start 3 + left 16 + mid 5 + right 16 + end 3) + quiet zones
-        if idx + 43 <= nr:
-            lens = [runs[idx + k][1] for k in range(43)]
-            if _guard_ok(lens[0], lens[1], lens[2]) and _guard_ok(lens[40], lens[41], lens[42]):
-                unit = (sum(lens[0:3]) + sum(lens[19:24]) + sum(lens[40:43])) / 11.0
-                q_left = idx == 0 or (runs[idx - 1][0] == 0 and runs[idx - 1][1] >= max(2, int(2.5 * unit)))
-                q_right = (idx + 43 == nr) or (runs[idx + 43][0] == 0 and runs[idx + 43][1] >= max(2, int(2.5 * unit)))
-                if unit >= 0.9 and q_left and q_right and _center_guard_ok(lens[19:24], unit):
-                    left_d: list[str] = []
-                    right_d: list[str] = []
-                    ok = True
-                    for d_i in range(4):
-                        res = _decode_digit_runs(lens[3 + d_i * 4 : 7 + d_i * 4], allow_g=False)
-                        if res is None:
-                            ok = False
-                            break
-                        left_d.append(res[0])
-                    if ok:
-                        for d_i in range(4):
-                            res = _decode_digit_runs(lens[24 + d_i * 4 : 28 + d_i * 4], allow_g=False)
-                            if res is None:
-                                ok = False
-                                break
-                            right_d.append(res[0])
-                    if ok:
-                        code = "".join(left_d) + "".join(right_d)
-                        if is_valid_ean(code):
-                            found.append(("EAN-8", code))
-    return found
 
 
 def decode_ean_scanlines(image: ImageBuffer | bytes | pathlib.Path) -> list[dict[str, Any]]:
-    """Deterministic multi-row horizontal & vertical 1D scanline decoder for EAN-13, EAN-8, UPC-A.
-
-    Performs adaptive 1D bar/space quantization, run-length 101/01010 guard-bar detection,
-    L/G/R edge-to-edge parity decoding, check-digit validation, and scale-barcode decoding
-    via ``normalize.parse_scale_barcode``.
-    """
-    img = decode_image(image).to_gray()
-    w, h = img.width, img.height
-    d = img.data
-    votes: dict[str, dict[str, Any]] = {}
-
-    def _record(fmt: str, code: str, orient: str) -> None:
-        entry = votes.get(code)
-        if entry is None:
-            bal = parse_scale_barcode(code) if len(code) == 13 and code.startswith("2") else None
-            entry = {
-                "formato": fmt,
-                "codigo": code,
-                "gtin": code,
-                "upc_a": code[1:] if len(code) == 13 and code.startswith("0") else None,
-                "balanca": bal,
-                "votos": 0,
-                "orientacoes": set(),
-            }
-            votes[code] = entry
-        entry["votos"] += 1
-        entry["orientacoes"].add(orient)
-
-    def _scan_line(vals: list[int], orient: str) -> None:
-        # Try both adaptive local midpoint and global Otsu-like midpoint
-        bits_list = [_scanline_binarize_adaptive(vals)]
-        lo, hi = min(vals), max(vals)
-        if hi - lo >= 24:
-            mid = (lo + hi) * 0.5
-            bits_list.append([1 if v < mid else 0 for v in vals])
-        for bits in bits_list:
-            if not bits:
-                continue
-            for seq_bits in (bits, bits[::-1]):
-                runs = _run_lengths(seq_bits)
-                for fmt, code in _decode_runs_1d(runs):
-                    _record(fmt, code, orient)
-
-    # Sample horizontal rows (dense coverage across height)
-    step_y = max(1, h // 48)
-    for y in range(0, h, step_y):
-        off = y * w
-        _scan_line(list(d[off : off + w]), "horizontal")
-
-    # Sample vertical columns (handles 90/270-degree rotated barcodes)
-    step_x = max(1, w // 48)
-    for x in range(0, w, step_x):
-        _scan_line([d[y * w + x] for y in range(h)], "vertical")
-
-    filtered = [
-        r for r in votes.values()
-        if r["votos"] >= (3 if r["formato"] == "EAN-8" else 2)
-    ]
-    results = sorted(filtered, key=lambda r: (-(1 if len(r["codigo"]) == 13 else 0), -r["votos"], r["codigo"]))
-    for r in results:
-        r["orientacoes"] = sorted(r["orientacoes"])
-    return results
+    """BARCODE_SCANNER_PLACEHOLDER: stub returning [] until Session 3 barcode/QR rollout."""
+    # BARCODE_SCANNER_PLACEHOLDER
+    _ = image
+    return []
 
 
 # ---------------------------------------------------------------------------
@@ -2128,41 +1877,9 @@ def _match_glyph(
 
 
 def _is_barcode_band(bin_img: ImageBuffer, y0: int, y1: int) -> bool:
-    """Detect if a horizontal band is a 1D barcode rather than text (high vertical bar uniformity)."""
-    bh = y1 - y0 + 1
-    w = bin_img.width
-    if bh < 18 or w < 60:
-        return False
-    d = bin_img.data
-    mid_y = (y0 + y1) // 2
-    # Count horizontal 0<->255 transitions across middle row and top/bottom quarters
-    q1_y = y0 + bh // 4
-    q3_y = y0 + (3 * bh) // 4
-    trans_counts: list[int] = []
-    for ry in (q1_y, mid_y, q3_y):
-        off = ry * w
-        trans = 0
-        prev = d[off]
-        for x in range(1, w):
-            cur = d[off + x]
-            if cur != prev:
-                trans += 1
-                prev = cur
-        trans_counts.append(trans)
-    # EAN-13 has 59 transitions; EAN-8 has 43 transitions; text lines have inconsistent transitions across quarters
-    min_t = min(trans_counts)
-    max_t = max(trans_counts)
-    if min_t >= 34 and max_t <= min_t * 1.45:
-        # Verify columns are tall solid bars in the middle band
-        bar_cols = 0
-        solid_cols = 0
-        for x in range(w):
-            if d[mid_y * w + x]:
-                bar_cols += 1
-                if d[q1_y * w + x] and d[q3_y * w + x]:
-                    solid_cols += 1
-        if bar_cols >= 20 and solid_cols / bar_cols >= 0.78:
-            return True
+    """BARCODE_SCANNER_PLACEHOLDER: stub returning False until Session 3 barcode/QR rollout."""
+    # BARCODE_SCANNER_PLACEHOLDER
+    _ = (bin_img, y0, y1)
     return False
 
 
@@ -2641,17 +2358,10 @@ def read_label_image(
     passos: list[dict[str, Any]] = []
     collected_lines: list[dict[str, Any]] = []
 
-    # --- Pass A: 1D Barcode Scanlines ---
-    barcodes = decode_ean_scanlines(img)
-    gtin = barcodes[0]["gtin"] if barcodes else None
-    balanca = barcodes[0]["balanca"] if barcodes else None
-    passos.append(
-        {
-            "etapa": "A:barras",
-            "codigos": [b["codigo"] for b in barcodes],
-            "gtin": gtin,
-        }
-    )
+    # --- Pass A: BARCODE_SCANNER_PLACEHOLDER ---
+    # BARCODE_SCANNER_PLACEHOLDER
+    gtin = None
+    balanca = None
 
     # --- Pass C (if explicit ROI provided, prioritize it) ---
     if roi is not None:
