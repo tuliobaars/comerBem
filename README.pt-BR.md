@@ -2,7 +2,7 @@
 
 [English](README.md) · **Português (BR)**
 
-> Pré-1.0 (`v0.6.0`), antes chamado **comerHoje**. O comando antigo `python3 -m comerhoje`, os arquivos `comerhoje.db`, as variáveis `COMERHOJE_*` e os dados salvos no navegador continuam funcionando normalmente.
+> Versão `0.6.0`, antes chamado **comerHoje**. O comando antigo `python3 -m comerhoje`, os arquivos `comerhoje.db`, as variáveis `COMERHOJE_*` e os dados salvos no navegador continuam funcionando normalmente.
 
 **Gerencie uma cozinha doméstica sem desperdício e dentro do orçamento — 100% offline, em Python 3.11+ puro (biblioteca padrão + `sqlite3`), sem nenhuma dependência externa.**
 

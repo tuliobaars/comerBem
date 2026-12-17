@@ -2,7 +2,7 @@
 
 **English** · [Português (BR)](README.pt-BR.md)
 
-> Pre-1.0 (`v0.6.0`), renamed from **comerHoje**. Legacy `python3 -m comerhoje` commands, `comerhoje.db` files, `COMERHOJE_*` variables, and saved browser data continue working seamlessly.
+> Version `0.6.0`, renamed from **comerHoje**. Legacy `python3 -m comerhoje` commands, `comerhoje.db` files, `COMERHOJE_*` variables, and saved browser data continue working seamlessly.
 
 **Run a zero-waste, budget-smart household kitchen — 100% offline in pure Python 3.11+ (stdlib + `sqlite3`) with zero external runtime dependencies.**
 
