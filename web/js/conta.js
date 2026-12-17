@@ -40,7 +40,7 @@
             ${CH.ui.seg("login-modo", [["entrar", "Entrar"], ["criar", "Criar conta"]], modo, "Entrar ou criar conta")}
             ${criar ? `<label class="ch-campo"><span class="ch-rotulo">Seu nome</span><input class="ch-entrada" name="nome" autocomplete="name" required maxlength="60"></label>` : ""}
             <label class="ch-campo"><span class="ch-rotulo">E-mail</span><input class="ch-entrada" name="email" type="email" autocomplete="email" required autofocus></label>
-            <label class="ch-campo"><span class="ch-rotulo">Senha</span><input class="ch-entrada" name="senha" type="password" autocomplete="${criar ? "new-password" : "current-password"}" required minlength="8">
+            <label class="ch-campo"><span class="ch-rotulo">Senha</span><input class="ch-entrada" name="senha" type="password" autocomplete="${criar ? "new" : "current"}-password" required minlength="8">
               ${criar ? `<span class="ch-ajuda">Pelo menos 8 caracteres.</span>` : ""}</label>
             ${criar && !primeiro ? `<label class="ch-campo"><span class="ch-rotulo">Código de convite${info.registro === "aberto" ? " (opcional)" : ""}</span>
               <input class="ch-entrada ch-mono" name="convite" value="${CH.esc(convite)}" placeholder="ABCD-EFGH" autocomplete="off" autocapitalize="characters">

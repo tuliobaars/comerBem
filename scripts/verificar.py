@@ -116,6 +116,27 @@ def smoke(r: Report, work: pathlib.Path, rapido: bool) -> None:
     for cmd, out in (("export-json", "estado.json"), ("export-csv", "estoque.csv")):
         res = cli(work, *db, cmd, "-o", str(work / out))
         r.check(cmd, res.returncode == 0 and (work / out).stat().st_size > 0)
+    res = cli(work, *db, "scan-label", "--listar-exemplos", "--json")
+    r.check("scan-label --listar-exemplos", res.returncode == 0 and len(json.loads(res.stdout)) >= 12)
+    res = cli(work, *db, "scan-label", "--exemplo", "molho_dotmatrix_foil", "--hoje", HOJE, "--json")
+    scan_data = json.loads(res.stdout) if res.returncode == 0 and res.stdout.strip() else {}
+    r.check("scan-label --exemplo", res.returncode == 0 and scan_data.get("validade") == "2027-03-19")
+    res = cli(work, *db, "atlas", "validate", "--json")
+    r.check("atlas validate", res.returncode == 0 and json.loads(res.stdout).get("ok") is True)
+    res = cli(work, *db, "atlas", "epochs", "--json")
+    r.check("atlas epochs", res.returncode == 0 and len(json.loads(res.stdout)) == 9)
+    res = cli(work, *db, "atlas", "pins", "--latam", "--json")
+    r.check("atlas pins --latam", res.returncode == 0 and len(json.loads(res.stdout)) >= 20)
+    res = cli(work, *db, "atlas", "tune", "--lat", "-22.9", "--lon", "-43.2", "--json")
+    r.check("atlas tune", res.returncode == 0 and len(json.loads(res.stdout)) >= 1)
+    res = cli(work, *db, "atlas", "rescue", "--latam", "--hoje", HOJE, "--json")
+    r.check("atlas rescue", res.returncode == 0 and isinstance(json.loads(res.stdout), list))
+    res = cli(work, *db, "atlas", "substitute", "garum", "--modern", "--json")
+    r.check("atlas substitute", res.returncode == 0 and len(json.loads(res.stdout)) >= 1)
+    res = cli(work, *db, "atlas", "scale", "tupi-guarani-moqueca-folha", "--servings", "6", "--json")
+    r.check("atlas scale", res.returncode == 0 and json.loads(res.stdout).get("target_servings") == 6)
+    res = cli(work, *db, "atlas", "compare", "tupi-guarani-costa", "colonial-bahia-reconcavo", "--json")
+    r.check("atlas compare", res.returncode == 0 and json.loads(res.stdout).get("distance_km", 0) > 0)
     if not rapido:
         res = cli(work, *db, "export-html", "-o", str(work / "app.html"))
         r.check("export-html", res.returncode == 0 and (work / "app.html").stat().st_size > 100_000)
@@ -137,6 +158,11 @@ def smoke(r: Report, work: pathlib.Path, rapido: bool) -> None:
             status, _ = http(f"http://127.0.0.1:{port}/api/state")
             r.check(f"{name}: /api/state {'exige login (401)' if expect_multi else 'aberto (200)'}",
                     status == (401 if expect_multi else 200))
+            if not expect_multi:
+                st_v, v_samples = http(f"http://127.0.0.1:{port}/api/vision/samples")
+                r.check("serve: /api/vision/samples", st_v == 200 and len(v_samples.get("samples", [])) >= 12)
+                st_a, a_boot = http(f"http://127.0.0.1:{port}/api/atlas/bootstrap")
+                r.check("serve: /api/atlas/bootstrap", st_a == 200 and len(a_boot.get("atlas", {}).get("pins", [])) >= 28)
         finally:
             proc.terminate()
             proc.wait(timeout=20)
@@ -213,7 +239,7 @@ def invariants(r: Report, work: pathlib.Path, rapido: bool) -> None:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 return {"Cookie": resp.headers["Set-Cookie"].split(";")[0]}
 
-        ana, bia = session("Ana", "ana@exemplo.com"), session("Bia", "bia@exemplo.com")  # open registration: 2 households
+        ana, bia = session("Ana", "ana@example.com"), session("Bia", "bia@example.com")  # open registration: 2 households
         op = {"id": "so-da-ana", "op": "compras.salvar", "t": f"{HOJE}T12:00:00Z",
               "args": {"item": {"id": "i-ana", "ingrediente_id": "tomate", "descricao": "Tomate"}}}
         http(base + "/api/op", op, ana)
@@ -221,7 +247,7 @@ def invariants(r: Report, work: pathlib.Path, rapido: bool) -> None:
         r.check("uma casa não vê a lista da outra", "i-ana" not in seen)
         r.check("POST sem JSON é recusado (CSRF)", http(base + "/api/op", op, {**ana, "Content-Type": "text/plain"})[0] == 415)
         r.check("POST de outra origem é recusado (CSRF)", http(base + "/api/op", op, {**ana, "Origin": "http://malicioso.example"})[0] == 403)
-        wrong = [http(base + "/api/auth/entrar", {"email": "ana@exemplo.com", "senha": "errada"})[0] for _ in range(6)]
+        wrong = [http(base + "/api/auth/entrar", {"email": "ana@example.com", "senha": "errada"})[0] for _ in range(6)]
         r.check("senha errada repetida bloqueia o login (429)", wrong[:5] == [401] * 5 and wrong[5] == 429)
         raw = (work / "inv-contas.db").read_bytes()
         r.check("senhas e tokens não ficam em claro no banco", b"senha-boa-1" not in raw and ana["Cookie"].split("=", 1)[1].encode() not in raw)

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "comerbem-engine"
-version = "2.0.0"
+version = "0.6.0"
 description = "Offline kitchen inventory, expiry tracking, unit-price normalization, multi-store basket comparison, and meal-costing engine."
 readme = "README.md"
 license = { file = "LICENSE" }

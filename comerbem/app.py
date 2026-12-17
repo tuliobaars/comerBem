@@ -49,7 +49,7 @@ mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 
-API_VERSION = "2.1"
+API_VERSION = "0.6"
 COOKIE = "comerbem_sessao"
 MAX_BODY = 6 * 1024 * 1024
 GZIP_MIN = 1024
@@ -64,6 +64,8 @@ CAPABILITIES = {
     "offline": True,
     "nfce": True,
     "visao": False,
+    "visao_classica": True,
+    "atlas": True,
     "milp": False,
     "sync": "local",
     "recibos": True,
@@ -509,6 +511,63 @@ class ComerBemApp:
                                         catalog=self.catalog)
             return self.json(req, {"ok": True, "custo": breakdown.to_dict()})
 
+        if path == "/api/vision/samples":
+            from comerbem.vision_fixtures import get_synthetic_sample, list_synthetic_samples
+
+            sample_id = req.arg("id")
+            if sample_id:
+                try:
+                    sample = get_synthetic_sample(sample_id)
+                except KeyError as exc:
+                    return self.json(req, {"ok": False, "erro": str(exc.args[0])}, HTTPStatus.NOT_FOUND)
+                clean = {k: v for k, v in sample.items() if k != "bytes"}
+                return self.json(req, {"ok": True, "sample": clean})
+            return self.json(req, {"ok": True, "samples": list_synthetic_samples()})
+
+        if path == "/api/atlas/bootstrap":
+            from comerbem.atlas import client_atlas_payload
+
+            return self.json(req, {"ok": True, "atlas": client_atlas_payload()})
+
+        if path == "/api/atlas/tune":
+            from comerbem.atlas import nearest_pins
+
+            lat = float(req.arg("lat", "-15.5"))
+            lon = float(req.arg("lon", "-48.0"))
+            epoch_id = req.arg("epoch_id") or None
+            region_group = req.arg("region_group") or None
+            focus_latam = req.arg("focus_latam") in ("1", "true", "sim")
+            limit = int(req.arg("limit", "5"))
+            pins = nearest_pins(lat, lon, epoch_id=epoch_id, region_group=region_group,
+                                focus_latam=focus_latam, limit=limit)
+            return self.json(req, {"ok": True, "pins": pins})
+
+        if path == "/api/atlas/rescue":
+            from comerbem.atlas import match_pantry_to_atlas
+
+            hoje = req.arg("hoje") or req.arg("today") or today_br().isoformat()
+            epoch_id = req.arg("epoch_id") or None
+            region_group = req.arg("region_group") or None
+            lineage = req.arg("lineage") or None
+            focus_latam = req.arg("focus_latam") in ("1", "true", "sim")
+            limit = int(req.arg("limit", "12"))
+            with lock:
+                lots = store.state()["lotes"]
+            matches = match_pantry_to_atlas(
+                lots, catalog=self.catalog, today=hoje, epoch_id=epoch_id,
+                region_group=region_group, lineage=lineage, focus_latam=focus_latam, limit=limit,
+            )
+            return self.json(req, {"ok": True, "matches": matches})
+
+        if path == "/api/atlas/compare":
+            from comerbem.atlas import compare_pins
+
+            pin_a = req.arg("pin_a")
+            pin_b = req.arg("pin_b")
+            if not pin_a or not pin_b:
+                return self.json(req, {"ok": False, "erro": "informe pin_a e pin_b"}, HTTPStatus.BAD_REQUEST)
+            return self.json(req, {"ok": True, "comparacao": compare_pins(pin_a, pin_b)})
+
         return self.json(req, {"ok": False, "erro": f"endpoint desconhecido: {path}"}, HTTPStatus.NOT_FOUND)
 
     # ------------------------------------------------------------------ POST
@@ -668,6 +727,72 @@ class ComerBemApp:
                 state = state_for_client(store)
             return self.json(req, {"ok": True, "aplicadas": applied_count, "estado": state})
 
+        if path == "/api/vision/scan":
+            import base64
+            import binascii
+
+            from comerbem.vision import read_label_image
+
+            raw_b64 = body.get("imagem_base64") or body.get("imagem") or ""
+            if not isinstance(raw_b64, str) or not raw_b64.strip():
+                raise ValueError("informe imagem_base64")
+            if "," in raw_b64 and raw_b64.lstrip().startswith("data:"):
+                raw_b64 = raw_b64.split(",", 1)[1]
+            try:
+                image_bytes = base64.b64decode(raw_b64, validate=True)
+            except (binascii.Error, ValueError) as exc:
+                raise ValueError(f"imagem_base64 inválida: {exc}") from exc
+            roi_raw = body.get("roi")
+            roi = None
+            if roi_raw is not None:
+                if not isinstance(roi_raw, (list, tuple)) or len(roi_raw) != 4:
+                    raise ValueError("roi deve ter 4 números [x, y, w, h]")
+                roi = (float(roi_raw[0]), float(roi_raw[1]), float(roi_raw[2]), float(roi_raw[3]))
+            today = body.get("today") or body.get("hoje")
+            with lock:
+                res = read_label_image(image_bytes, today=today, roi=roi, store=store, catalog=self.catalog)
+            return self.json(req, {"ok": True, "resultado": res, **res})
+
+        if path == "/api/atlas/substitute":
+            from comerbem.atlas import find_substitutions, generate_recipe_plan
+
+            req_diet = tuple(body.get("required_dietary") or ())
+            excl_allg = tuple(body.get("exclude_allergens") or ())
+            if body.get("dish_id"):
+                plan = generate_recipe_plan(
+                    str(body["dish_id"]),
+                    required_dietary=req_diet,
+                    exclude_allergens=excl_allg,
+                    prefer_modern=bool(body.get("prefer_modern", True)),
+                    max_hops=int(body.get("max_hops") or 4),
+                )
+                return self.json(req, {"ok": True, "plano": plan})
+            source_key = body.get("source_key") or body.get("ingredient_id")
+            if not source_key:
+                raise ValueError("informe source_key ou dish_id")
+            paths = find_substitutions(
+                str(source_key),
+                target_key=body.get("target_key") or None,
+                required_dietary=req_diet,
+                exclude_allergens=excl_allg,
+                modern_only=bool(body.get("modern_only", False)),
+                max_hops=int(body.get("max_hops") or 4),
+                limit=int(body.get("limit") or 10),
+                mode=str(body.get("mode") or "dijkstra"),
+            )
+            return self.json(req, {"ok": True, "paths": paths})
+
+        if path == "/api/atlas/scale":
+            from comerbem.atlas import scale_dish
+
+            dish_id = body.get("dish_id")
+            if not dish_id:
+                raise ValueError("informe dish_id")
+            target_servings = float(body["target_servings"]) if body.get("target_servings") is not None else None
+            multiplier = float(body["multiplier"]) if body.get("multiplier") is not None else None
+            scaled = scale_dish(str(dish_id), target_servings=target_servings, multiplier=multiplier)
+            return self.json(req, {"ok": True, "scaled": scaled})
+
         return self.json(req, {"ok": False, "erro": f"endpoint desconhecido: {path}"}, HTTPStatus.NOT_FOUND)
 
 
@@ -682,9 +807,12 @@ def manifest(app: ComerBemApp) -> dict[str, Any]:
         "ui": {"entrada": "./", "pwa": "manifest.webmanifest", "service_worker": "sw.js"},
         "endpoints": {
             "GET": ["/api/health", "/api/manifest", "/api/bootstrap", "/api/catalogo", "/api/state", "/api/progresso",
-                    "/api/stores/offers", "/api/meals/rank", "/api/meals/cost", "/api/auth/eu"],
+                    "/api/stores/offers", "/api/meals/rank", "/api/meals/cost", "/api/auth/eu",
+                    "/api/vision/samples", "/api/atlas/bootstrap", "/api/atlas/tune", "/api/atlas/rescue",
+                    "/api/atlas/compare"],
             "POST": ["/api/op", "/api/dispatch", "/api/receipts/parse", "/api/receipts/import", "/api/plan/weekly",
-                     "/api/stores/compare", "/api/stores/split", "/api/meals/cost", "/api/fixtures/load"],
+                     "/api/stores/compare", "/api/stores/split", "/api/meals/cost", "/api/fixtures/load",
+                     "/api/vision/scan", "/api/atlas/substitute", "/api/atlas/scale"],
         },
         "operacoes": ["lote.salvar", "lote.baixar", "lote.abrir", "lote.mover", "lote.excluir", "compras.salvar",
                       "compras.marcar", "compras.excluir", "plano.salvar", "refeicao.marcar", "sobra.salvar",

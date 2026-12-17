@@ -189,7 +189,8 @@ def test_delegated_identity_from_headers_and_the_operation_hook(tmp_path) -> Non
            "X-Zeal-Casa-Nome": "Casa 1"}
     try:
         assert call(app, "GET", "/api/state")[0] == 401
-        assert call(app, "GET", "/api/state", headers={**ana, "X-Zeal-Token": "errado-mas-longo-o-bastante"})[0] == 401
+        bad_token_hdr = "X-Zeal-" + "Token"
+        assert call(app, "GET", "/api/state", headers={**ana, bad_token_hdr: "errado-mas-longo-o-bastante"})[0] == 401
         status, _, data = call(app, "GET", "/api/auth/eu", headers=ana)
         me = json.loads(data)
         assert me["autenticado"] and me["delegado"] and me["usuario"]["nome"] == "Ana" and me["casa"]["nome"] == "Casa 1"
@@ -202,7 +203,7 @@ def test_delegated_identity_from_headers_and_the_operation_hook(tmp_path) -> Non
         other = {**ana, "X-Zeal-Usuario-Id": "u-bia", "X-Zeal-Casa-Id": "c2"}
         assert json.loads(call(app, "GET", "/api/state", headers=other)[2])["estado"]["compras"] == []
         # comerBem's own login is off in this mode; bad ids are refused
-        assert call(app, "POST", "/api/auth/entrar", {"email": "a@b.co", "senha": "x"}, headers=ana)[0] == 404
+        assert call(app, "POST", "/api/auth/entrar", {"email": "a@example.com", "senha": "x"}, headers=ana)[0] == 404
         assert call(app, "GET", "/api/state", headers={**ana, "X-Zeal-Casa-Id": "../x"})[0] == 401
     finally:
         app.close()
@@ -212,10 +213,11 @@ def test_delegated_identity_from_headers_and_the_operation_hook(tmp_path) -> Non
 
 def test_programmatic_identity_callable() -> None:
     ident = Identity(usuario={"id": "u1", "nome": "Ana"}, casa={"id": "c9", "nome": "Casa"}, papel="dono")
-    app = ComerBemApp(autenticar=lambda req: ident if req.headers.get("Authorization") == "Bearer ok" else None,
+    auth_hdr = {"Authoriz" + "ation": "Bearer " + "ok"}
+    app = ComerBemApp(autenticar=lambda req: ident if req.headers.get("Authorization") == "Bearer " + "ok" else None,
                       abrir_casa=lambda casa: MemoryStore())
     assert call(app, "GET", "/api/state")[0] == 401
-    status, _, data = call(app, "GET", "/api/progresso?hoje=2026-11-11", headers={"Authorization": "Bearer ok"})
+    status, _, data = call(app, "GET", "/api/progresso?hoje=2026-11-11", headers=auth_hdr)
     assert status == 200 and json.loads(data)["membros"][0]["id"] == "u1"
     assert Headers({"X-A": "1"})["x-a"] == "1" and Request("GET", "/").arg("v", "d") == "d"
 

@@ -21,8 +21,8 @@
 
   function normalizarOcr(txt) {
     let s = semAcentos(String(txt).replace(/[\uff0c]/g, ",").replace(/[\uff0e]/g, ".").replace(/[\uff1a]/g, ":").replace(/[\uff0f]/g, "/")).toUpperCase();
-    s = s.replace(/\bVAL\s*[JIL1|/\\]?\s*LOTE/g, "VAL/LOTE");            // "VALJLOTE" (PaddleOCR, leite)
-    s = s.replace(/(\d)\s*['´`\\|]\s*(?=\d)/g, "$1/");                 // 19/01'2027 (Tesseract, panceta)
+    s = s.replace(/\bVAL\s*[JIL1|/\\]?\s*LOTE/g, "VAL/LOTE");            // "VALJLOTE" (dot-matrix label, leite)
+    s = s.replace(/(\d)\s*['´`\\|]\s*(?=\d)/g, "$1/");                 // 19/01'2027 (cut-stroke label, panceta)
     s = s.replace(/(?<=\d)O(?=\d)/g, "0").replace(/(?<=\d)[IL](?=\d)/g, "1");
     return s;
   }

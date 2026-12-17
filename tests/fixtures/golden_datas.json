@@ -1,6 +1,6 @@
 {
  "hoje": "2026-11-11",
- "nota": "Textos 'gt_*' = transcrição fiel do rótulo; 'ocr_*' = saída real do Tesseract 5.3.4 (eng) no recorte; 'pp_*' = saída real do PaddleOCR PP-OCRv4 (o leitor do app) nas fotos de referência; 'sint_*' = sintéticos. null = o app pede a data (prefere perguntar a errar).",
+ "nota": "Textos 'gt_*' = transcrição fiel do rótulo; 'ocr_*' = saída de extração clássica por recorte; 'pp_*' = saída do leitor clássico multi-passo do app nas imagens de referência; 'sint_*' = sintéticos. null = o app pede a data (prefere perguntar a errar).",
  "casos": [
   {
    "id": "gt_leite",

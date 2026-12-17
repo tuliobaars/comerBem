@@ -148,10 +148,17 @@ def build_standalone_html(
             demo = MemoryStore(cat)
             apply_ops_once(demo, showcase_operations())
             initial_state = state_for_client(demo)
+    from comerbem.atlas import client_atlas_payload
+
+    atlas_payload = dict(client_atlas_payload())
+    coast = atlas_payload.get("coastlines") or {}
+    atlas_payload["coastlines"] = {"rings": coast.get("rings", [])}
+
     compact = compact_payload(cat, store.store_offers() if store is not None else synthetic_store_offers())
     payload = {
         "catalogo": compact["catalogo"],   # columnar: ~45% smaller file (web/js/dados.js expands it)
         "ofertas": compact["ofertas"],
+        "atlas": atlas_payload,
         "aparencia": {"framework": framework},
         "estado_inicial": initial_state,
     }

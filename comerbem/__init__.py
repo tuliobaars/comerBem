@@ -105,7 +105,7 @@ from comerbem.stores import (
     find_cheapest_store,
 )
 
-__version__ = "1.0.0"
+__version__ = "0.6.0"
 
 __all__ = [
     "__version__",

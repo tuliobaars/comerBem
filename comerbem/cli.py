@@ -265,6 +265,78 @@ def build_parser() -> argparse.ArgumentParser:
     p_rcpt.add_argument("--aprender", action="store_true", help="Aprende sinônimos/GTINs das correções.")
     p_rcpt.add_argument("--json", action="store_true", dest="as_json")
 
+    p_scan = sub.add_parser(
+        "scan-label",
+        help="Lê validade, código de barras e etiqueta de balança de uma imagem (visão clássica 100%% offline).",
+    )
+    p_scan.add_argument("caminho", nargs="?", default=None, help="Caminho da imagem (PNG/JPEG/PGM/PPM).")
+    p_scan.add_argument("--exemplo", default=None, help="ID de uma amostra sintética (ex.: molho_dotmatrix_foil).")
+    p_scan.add_argument("--listar-exemplos", action="store_true", help="Lista os IDs das amostras sintéticas.")
+    p_scan.add_argument("--hoje", default=None, help="Data de referência AAAA-MM-DD.")
+    p_scan.add_argument("--roi", default=None, help="Região normalizada x,y,w,h (ex.: 0.1,0.2,0.8,0.4).")
+    p_scan.add_argument("--strip-out", default=None, help="Grava cópia da imagem sem metadados EXIF/GPS.")
+    p_scan.add_argument("--json", action="store_true", dest="as_json")
+
+    p_atlas = sub.add_parser(
+        "atlas",
+        help="Atlas culinário mundial (300.000 AEC - 2026 EC): épocas, globo, substituições e resgate FEFO.",
+    )
+    atlas_sub = p_atlas.add_subparsers(dest="acao_atlas", required=True)
+    a_ep = atlas_sub.add_parser("epochs", help="Lista as 9 épocas históricas.")
+    a_ep.add_argument("--json", action="store_true", dest="as_json")
+
+    a_pins = atlas_sub.add_parser("pins", help="Lista e filtra pinos geográficos/históricos.")
+    a_pins.add_argument("--epoch", default=None)
+    a_pins.add_argument("--region", default=None)
+    a_pins.add_argument("--latam", action="store_true")
+    a_pins.add_argument("--search", default=None)
+    a_pins.add_argument("--year", type=int, default=None)
+    a_pins.add_argument("--json", action="store_true", dest="as_json")
+
+    a_tune = atlas_sub.add_parser("tune", help="Encontra os pinos mais próximos de uma coordenada (lat, lon).")
+    a_tune.add_argument("--lat", type=float, required=True)
+    a_tune.add_argument("--lon", type=float, required=True)
+    a_tune.add_argument("--epoch", default=None)
+    a_tune.add_argument("--region", default=None)
+    a_tune.add_argument("--latam", action="store_true")
+    a_tune.add_argument("--limit", type=int, default=5)
+    a_tune.add_argument("--json", action="store_true", dest="as_json")
+
+    a_resc = atlas_sub.add_parser("rescue", help="Casa lotes ativos/próximos do vencimento com pratos históricos.")
+    a_resc.add_argument("--hoje", default=None)
+    a_resc.add_argument("--epoch", default=None)
+    a_resc.add_argument("--region", default=None)
+    a_resc.add_argument("--lineage", default=None)
+    a_resc.add_argument("--latam", action="store_true")
+    a_resc.add_argument("--limit", type=int, default=12)
+    a_resc.add_argument("--json", action="store_true", dest="as_json")
+
+    a_sub = atlas_sub.add_parser("substitute", help="Calcula substituições entre ingredientes ou plano de um prato.")
+    a_sub.add_argument("source_key", nargs="?", default=None, help="Ingrediente de origem (ou omita com --dish).")
+    a_sub.add_argument("--target", default=None)
+    a_sub.add_argument("--dish", default=None, help="Gera plano de adaptação completo para um dish_id.")
+    a_sub.add_argument("--diet", action="append", default=[])
+    a_sub.add_argument("--exclude-allergen", action="append", default=[])
+    a_sub.add_argument("--modern", action="store_true")
+    a_sub.add_argument("--max-hops", type=int, default=4)
+    a_sub.add_argument("--limit", type=int, default=10)
+    a_sub.add_argument("--mode", choices=["dijkstra", "bfs"], default="dijkstra")
+    a_sub.add_argument("--json", action="store_true", dest="as_json")
+
+    a_scale = atlas_sub.add_parser("scale", help="Escala um prato do Atlas em medidas métricas e imperiais.")
+    a_scale.add_argument("dish_id")
+    a_scale.add_argument("--servings", type=float, default=None)
+    a_scale.add_argument("--multiplier", type=float, default=None)
+    a_scale.add_argument("--json", action="store_true", dest="as_json")
+
+    a_cmp = atlas_sub.add_parser("compare", help="Compara dois pinos históricos/geográficos lado a lado.")
+    a_cmp.add_argument("pin_a")
+    a_cmp.add_argument("pin_b")
+    a_cmp.add_argument("--json", action="store_true", dest="as_json")
+
+    a_val = atlas_sub.add_parser("validate", help="Valida a integridade do corpus offline do Atlas.")
+    a_val.add_argument("--json", action="store_true", dest="as_json")
+
     return parser
 
 
@@ -610,6 +682,192 @@ def _run_saude(args: argparse.Namespace) -> int:
         return 1
 
 
+# ---------- classical vision (scan-label) ----------
+
+
+def _parse_roi_arg(raw: str | None) -> tuple[float, float, float, float] | None:
+    if not raw:
+        return None
+    parts = [p.strip() for p in raw.split(",")]
+    if len(parts) != 4:
+        raise ValueError("roi deve ter 4 números separados por vírgula: x,y,w,h")
+    vals = tuple(float(p) for p in parts)
+    return (vals[0], vals[1], vals[2], vals[3])
+
+
+def _run_scan_label(args: argparse.Namespace, lang: str) -> int:
+    from comerbem.vision import read_label_image, strip_metadata_safely
+    from comerbem.vision_fixtures import get_synthetic_sample, list_synthetic_samples
+
+    if args.listar_exemplos:
+        samples = list_synthetic_samples()
+        if args.as_json:
+            print(json.dumps(samples, indent=2, ensure_ascii=False))
+        else:
+            for s in samples:
+                print(f"{s['id']:<28} {s.get('formato', ''):<5} {s.get('titulo', '')}")
+        return 0
+
+    try:
+        roi = _parse_roi_arg(args.roi)
+        if args.exemplo:
+            sample = get_synthetic_sample(args.exemplo)
+            image_bytes = sample["bytes"]
+        elif args.caminho:
+            image_bytes = pathlib.Path(args.caminho).read_bytes()
+        else:
+            raise ValueError("informe o caminho da imagem, --exemplo <id> ou --listar-exemplos")
+    except (OSError, KeyError, ValueError) as exc:
+        print(t("cli.erro", lang, erro=exc.args[0] if exc.args else exc), file=sys.stderr)
+        return 1
+
+    if args.strip_out:
+        clean_bytes, _ = strip_metadata_safely(image_bytes)
+        pathlib.Path(args.strip_out).write_bytes(clean_bytes)
+
+    db_path = pathlib.Path(args.db)
+    store = SQLiteStore(args.db) if db_path.is_file() else None
+    cat = load_catalog()
+    try:
+        res = read_label_image(image_bytes, today=args.hoje, roi=roi, store=store, catalog=cat)
+    except (KeyError, ValueError) as exc:
+        print(t("cli.erro", lang, erro=exc.args[0] if exc.args else exc), file=sys.stderr)
+        return 1
+    finally:
+        if store is not None:
+            store.close()
+
+    if args.as_json:
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+    else:
+        val = res.get("validade") or "não identificada"
+        conf = int(round((res.get("confianca") or 0) * 100))
+        print(f"Validade: {val} ({conf}% confiança)")
+        if res.get("gtin"):
+            print(f"GTIN: {res['gtin']}")
+        if res.get("produto_sugerido"):
+            prod = res["produto_sugerido"]
+            print(f"Produto: {prod.get('nome') or prod.get('ingrediente_id')} ({prod.get('via', '')})")
+        if res.get("receitas_sugeridas"):
+            print("Receitas: " + ", ".join(r.get("nome", "") for r in res["receitas_sugeridas"][:3]))
+    return 0
+
+
+# ---------- world cuisine atlas (atlas) ----------
+
+
+def _run_atlas(args: argparse.Namespace, lang: str) -> int:
+    from comerbem import atlas
+
+    try:
+        if args.acao_atlas == "epochs":
+            rows = atlas.list_epochs()
+            if args.as_json:
+                print(json.dumps(rows, indent=2, ensure_ascii=False))
+            else:
+                for ep in rows:
+                    print(f"{ep['order']}. {ep['id']:<24} {ep['start_year']}..{ep['end_year']}  {ep.get('name_pt') or ep.get('name')}")
+            return 0
+
+        if args.acao_atlas == "pins":
+            rows = atlas.list_pins(
+                epoch_id=args.epoch, region_group=args.region, focus_latam=args.latam,
+                search=args.search, year=args.year,
+            )
+            if args.as_json:
+                print(json.dumps(rows, indent=2, ensure_ascii=False))
+            else:
+                for p in rows:
+                    print(f"{p['id']:<28} {p['region_group']:<14} {p['start_year']}..{p['end_year']}  {p['name']}")
+            return 0
+
+        if args.acao_atlas == "tune":
+            rows = atlas.nearest_pins(
+                args.lat, args.lon, epoch_id=args.epoch, region_group=args.region,
+                focus_latam=args.latam, limit=args.limit,
+            )
+            if args.as_json:
+                print(json.dumps(rows, indent=2, ensure_ascii=False))
+            else:
+                for p in rows:
+                    print(f"{p['id']:<28} {p['distance_km']:>8.1f} km  {p['name']}")
+            return 0
+
+        if args.acao_atlas == "rescue":
+            store = SQLiteStore(args.db)
+            cat = load_catalog()
+            try:
+                lots = store.state()["lotes"]
+                rows = atlas.match_pantry_to_atlas(
+                    lots, catalog=cat, today=args.hoje, epoch_id=args.epoch,
+                    region_group=args.region, lineage=args.lineage, focus_latam=args.latam, limit=args.limit,
+                )
+            finally:
+                store.close()
+            if args.as_json:
+                print(json.dumps(rows, indent=2, ensure_ascii=False))
+            else:
+                for m in rows:
+                    d = m["dish"]
+                    print(f"{d['id']:<30} score={m['score']} cov={m['coverage']} rescue={m['rescue_count']}  {d.get('name_pt') or d['name']}")
+            return 0
+
+        if args.acao_atlas == "substitute":
+            if args.dish:
+                res = atlas.generate_recipe_plan(
+                    args.dish, required_dietary=tuple(args.diet), exclude_allergens=tuple(args.exclude_allergen),
+                    prefer_modern=args.modern, max_hops=args.max_hops,
+                )
+                if args.as_json:
+                    print(json.dumps(res, indent=2, ensure_ascii=False))
+                else:
+                    print(f"{res['dish_id']}: fidelity={res['overall_fidelity']} subs={res['substituted_count']}")
+                return 0
+            if not args.source_key:
+                raise ValueError("informe source_key ou --dish <dish_id>")
+            paths = atlas.find_substitutions(
+                args.source_key, target_key=args.target, required_dietary=tuple(args.diet),
+                exclude_allergens=tuple(args.exclude_allergen), modern_only=args.modern,
+                max_hops=args.max_hops, limit=args.limit, mode=args.mode,
+            )
+            if args.as_json:
+                print(json.dumps(paths, indent=2, ensure_ascii=False))
+            else:
+                for p in paths:
+                    print(f"{p['source_name']} -> {p['target_name']} (hops={p['hops']}, fid={p['fidelity_score']})")
+            return 0
+
+        if args.acao_atlas == "scale":
+            res = atlas.scale_dish(args.dish_id, target_servings=args.servings, multiplier=args.multiplier)
+            if args.as_json:
+                print(json.dumps(res, indent=2, ensure_ascii=False))
+            else:
+                print(f"{res['dish_id']} ({res['target_servings']} porções, ~{res['total_grams']} g):")
+                for it in res["ingredients"]:
+                    print(f"  - {it['ingredient_name']}: {it['metric_display']} / {it['imperial_display']}")
+            return 0
+
+        if args.acao_atlas == "compare":
+            res = atlas.compare_pins(args.pin_a, args.pin_b)
+            if args.as_json:
+                print(json.dumps(res, indent=2, ensure_ascii=False))
+            else:
+                print(f"{res['pin_a']['name']} vs {res['pin_b']['name']} ({res['distance_km']} km, {res['year_gap_years']} anos)")
+            return 0
+
+        if args.acao_atlas == "validate":
+            rep = atlas.validate_atlas_corpus()
+            if args.as_json:
+                print(json.dumps(rep, indent=2, ensure_ascii=False))
+            else:
+                print(f"atlas: {'ok' if rep['ok'] else 'ERRO'} ({rep['epochs']} épocas, {rep['pins']} pinos, {rep['dishes']} pratos, {rep['ingredients']} ingredientes, {rep['substitutions']} substituições)")
+            return 0 if rep["ok"] else 1
+    except (KeyError, ValueError, OSError) as exc:
+        print(t("cli.erro", lang, erro=exc.args[0] if exc.args else exc), file=sys.stderr)
+        return 1
+    return 0
+
+
 # ---------- accounts (multi-user server) ----------
 
 
@@ -832,6 +1090,12 @@ def _main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "contas":
         return _run_accounts(args)
+
+    if args.command == "scan-label":
+        return _run_scan_label(args, lang)
+
+    if args.command == "atlas":
+        return _run_atlas(args, lang)
 
     store = SQLiteStore(args.db)
     cat = load_catalog()

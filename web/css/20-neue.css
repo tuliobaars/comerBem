@@ -137,21 +137,27 @@
 }
 /* crowded headers (7 tabs + progress chip): status and command field shrink to icons first */
 @media (max-width: 479.98px) { .ch[data-framework="neue"] .ch-status .ch-status-fig { display: none; } .ch[data-framework="neue"] .ch-status { padding: 0 9px; } }
-@media (min-width: 980px) and (max-width: 1679.98px) {
+@media (min-width: 980px) and (max-width: 1520px) {
   .ch[data-framework="neue"] .ch-status > :not(.ch-status-ponto):not(.ch-status-fig) { display: none; }
   .ch[data-framework="neue"] .ch-cmd-campo { min-width: 0; width: 34px; padding: 0; justify-content: center; }
   .ch[data-framework="neue"] .ch-cmd-campo span, .ch[data-framework="neue"] .ch-cmd-campo kbd { display: none; }
   .ch[data-framework="neue"] .ch-marca-sub { display: none; }
 }
-@media (min-width: 980px) and (max-width: 1199.98px) {
+@media (min-width: 980px) and (max-width: 1520px) {
   .ch[data-framework="neue"] .ch-nav .ch-aba svg { display: none; }
-  .ch[data-framework="neue"] .ch-nav .ch-aba { padding: 0 10px; }
+  .ch[data-framework="neue"] .ch-nav .ch-aba { padding: 0 8px; font-size: 13px; }
+  .ch[data-framework="neue"] .ch-marca { margin-right: 10px; }
 }
 /* phones with an account avatar: the status pill gives way (provenance stays in Ajustes) */
 @media (max-width: 479.98px) { .ch[data-framework="neue"] .ch-acoes:has(.ch-conta-botao:not([hidden])) .ch-status { display: none; } }
 @media (min-width: 980px) and (max-width: 1279.98px) {
   .ch[data-framework="neue"] .ch-acoes [data-acao="tema"] { display: none; }   /* still in Ajustes and on the "t" key */
   .ch[data-framework="neue"] .ch-placar-xp { display: none; }
-  .ch[data-framework="neue"] .ch-nav .ch-aba { padding: 0 9px; }
 }
-@media (min-width: 1280px) and (max-width: 1439.98px) { .ch[data-framework="neue"] .ch-nav .ch-aba { padding: 0 10px; } }
+
+/* scanner & world cuisine atlas (Neue ruled instrument panels, mono telemetry) */
+.ch[data-framework="neue"] .ch-atlas-globo-card,
+.ch[data-framework="neue"] .ch-atlas-resgate-card { border-radius: var(--ch-r-l); }
+.ch[data-framework="neue"] .ch-globo-canvas { border: 1px solid var(--ch-linha-2); }
+.ch[data-framework="neue"] .ch-atlas-epoca { border-radius: var(--tn-r-sm); }
+.ch[data-framework="neue"] .ch-scan-passo { border-radius: var(--tn-r-sm); }

@@ -81,6 +81,8 @@
       ...CH.ui.TELAS.map((t) => ({ grupo: "Ir para", t: t.rotulo, icone: t.icone, fazer: () => (location.hash = "#/" + t.id) })),
       { grupo: "Ir para", t: "Progresso", icone: "trophy", fazer: () => (location.hash = "#/progresso") },
       { grupo: "Ir para", t: "Ajustes", icone: "settings", fazer: () => (location.hash = "#/ajustes") },
+      { grupo: "Ações", t: "Escanear rótulo ou balança", icone: "scan-line", fazer: () => (location.hash = "#/escanear") },
+      { grupo: "Ações", t: "Explorar Atlas culinário mundial", icone: "globe", fazer: () => (location.hash = "#/atlas") },
       { grupo: "Ações", t: "Colar cupom ou lista", icone: "clipboard-paste", fazer: () => { location.hash = "#/estoque"; CH.colarCupom.abrir(); } },
       { grupo: "Ações", t: "Adicionar item ao estoque", icone: "plus", fazer: () => CH.formLote() },
       { grupo: "Ações", t: "Comparar mercados", icone: "store", fazer: () => (location.hash = "#/precos") },
@@ -202,7 +204,7 @@
         "Atalhos",
         `<dl class="ch-detalhes ch-atalhos">${[
           ["Ctrl K  ou  /", "buscar ou agir"],
-          ["1 … 7", "Início, Estoque, Plano, Compras, Mercados, Metas, Você"],
+          ["1 … 9", "Início, Estoque, Plano, Compras, Mercados, Metas, Você, Escanear, Atlas"],
           ["n", "novo item"],
           ["t", "claro / escuro"],
           ["Esc", "fechar"],

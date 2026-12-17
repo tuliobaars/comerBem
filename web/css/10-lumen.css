@@ -124,7 +124,14 @@
 }
 /* crowded headers: the mode chip and the tagline go first */
 @media (max-width: 1439.98px) { .ch[data-framework="lumen"] .ch-modo { display: none; } .ch[data-framework="lumen"] .ch-marca-sub { display: none; } }
-@media (min-width: 980px) and (max-width: 1199.98px) {
+@media (min-width: 980px) and (max-width: 1360px) {
   .ch[data-framework="lumen"] .ch-nav .ch-aba svg { display: none; }
-  .ch[data-framework="lumen"] .ch-nav .ch-aba { padding: 0 11px; }
+  .ch[data-framework="lumen"] .ch-nav .ch-aba { padding: 0 8px; font-size: 13px; }
+  .ch[data-framework="lumen"] .ch-marca { margin-right: 10px; }
 }
+
+/* scanner & world cuisine atlas (Lumen glass + gradient accents) */
+.ch[data-framework="lumen"] .ch-atlas-globo-card,
+.ch[data-framework="lumen"] .ch-atlas-epoca { -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
+.ch[data-framework="lumen"] .ch-globo-canvas { box-shadow: 0 18px 48px -18px color-mix(in srgb, var(--ch-acento) 45%, transparent), inset 0 0 28px rgba(109, 40, 217, .14); }
+.ch[data-framework="lumen"] .ch-atlas-resgate-card { box-shadow: var(--ch-sombra-1); }

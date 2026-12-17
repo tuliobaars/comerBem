@@ -23,6 +23,10 @@ python3 -m comerbem stock                                  # active lots with ef
 python3 -m comerbem compare                                # default basket across 4 stores
 python3 -m comerbem meal-cost nhoque_ao_sugo --porcoes 2   # cost per serving + macros
 python3 -m comerbem plan                                   # greedy FEFO weekly plan (v1)
+python3 -m comerbem scan-label --listar-exemplos               # list 14 synthetic label fixtures
+python3 -m comerbem scan-label --exemplo molho_dotmatrix_foil --json
+python3 -m comerbem atlas epochs --json                      # 9 logarithmic epochs (-300000..2026)
+python3 -m comerbem atlas rescue --latam --json              # match expiring pantry to Brazil/LatAm dishes
 python3 -m comerbem export-html -o comerbem-offline.html   # standalone offline app
 python3 -m comerbem serve --port 8080                      # local web server (loads example on empty db)
 python3 -m comerbem serve --sem-exemplo                    # start with an empty household
@@ -61,6 +65,32 @@ python3 -m comerbem parse-receipt --texto "carne 1kg" --ajustes '{"1": {"ingredi
 - **Review & learning:** Every line gets a status (`pronto`, `revisar`, `incerto`, `nao_reconhecido`, …) and candidate matches. Passing `--aprender` saves user corrections (`ajustes`) as learned synonyms.
 - **HTTP / web:** `POST /api/receipts/parse` and `POST /api/receipts/import` (`recibo.analisar` / `recibo.importar`). In the web UI (**Estoque → Colar cupom**), operation IDs are deterministic so pasting the same receipt twice adds nothing; standalone HTML falls back to a simpler one-item-per-line mode (*"modo simples"*).
 
+## Classical label & barcode vision (`#/escanear` / `scan-label`)
+
+```bash
+python3 -m comerbem scan-label rotulo.png --hoje 2026-11-11 --json
+python3 -m comerbem scan-label --exemplo panceta_balanca_termica --roi 0.05,0.5,0.9,0.45 --json
+python3 -m comerbem scan-label foto.jpg --strip-out limpa.jpg
+```
+
+- **Zero external vision engines:** Pure Python 3.11+ stdlib (`comerbem/vision.py`) + HTML5 Canvas (`web/js/foto.js`, `web/js/escanear.js`) implementing EXIF/GPS inspection and removal, separable greyscale dot-matrix erosion, Otsu & Sauvola adaptive binarization, 1D EAN-13/EAN-8/UPC-A scanline decoding (including Brazilian prefix-2 scale tags), and projection-profile + 12x16 bitmap/4x4 zoning + hole/crossing template matching.
+- **HTTP API:** `GET /api/vision/samples` (lists or loads the 14 synthetic fixtures from `comerbem/vision_fixtures.py`) and `POST /api/vision/scan` (`{imagem_base64, today, modo, roi}`).
+
+## World Cuisine Atlas (`#/atlas` / `atlas`)
+
+```bash
+python3 -m comerbem atlas pins --latam --epoch precolumbian-medieval
+python3 -m comerbem atlas tune --lat -22.9 --lon -43.2 --limit 5
+python3 -m comerbem atlas rescue --latam --json
+python3 -m comerbem atlas substitute garum --modern --max-hops 3 --json
+python3 -m comerbem atlas scale tupi-guarani-moqueca-folha --servings 6
+python3 -m comerbem atlas compare tupi-guarani-costa colonial-bahia-reconcavo
+python3 -m comerbem atlas validate
+```
+
+- **Deep-time corpus (`comerbem/data/atlas/`):** **9 logarithmic epochs** (300,000 BCE – 2026 CE), **45 geographic pins** (11 Brazil, 13 Latin America, 6 Asia, 5 Africa, 5 Europe, 5 Middle East), **66 Public Domain / archaeobotanical dishes**, **291 ingredients** with Columbian Exchange lineage (`284` mapped to `comerbem_id`), **151 substitution edges** (Dijkstra/BFS multi-hop bridge with `HOP_FIDELITY_DECAY = 0.96`), and **126 Natural Earth coastline rings**.
+- **HTTP API:** `GET /api/atlas/bootstrap`, `GET /api/atlas/tune`, `GET /api/atlas/rescue`, `GET /api/atlas/compare`, `POST /api/atlas/substitute`, `POST /api/atlas/scale`. All engines are mirrored in `web/js/globo.js` and `web/js/atlas.js` and embedded into `comerbem-offline.html`.
+
 ## Splitting shopping lists across stores
 
 ```bash
@@ -77,7 +107,7 @@ Evaluates every store subset up to `--max-lojas` exactly, factoring in `--custo-
 
 ## Nutrition goals, badges & gamification
 
-- **Nutrition goals (`#/metas`):** Set per-person daily goals for energy, protein, carbs, fat, fiber, sugar, saturated fat, sodium, and cholesterol (presets: *Equilibrado*, *Mais proteína*, *Leve*). Goals marked *"usar no plano"* constrain the server optimizer; all others drive dish badges (*Rico em proteína*, *Rico em fibras*, *Carboidrato de qualidade*, *Muito sal*, *Muito açúcar*, etc.) and the **Metas da semana** dashboard card. Nutrition figures are approximate (synthetic TACO/USDA-like table, not clinical).
+- **Nutrition goals (`#/metas`):** Set per-person daily goals for energy, protein, carbs, fat, fiber, sugar, saturated fat, sodium, and cholesterol (presets: *Equilibrado*, *Mais proteína*, *Leve*). Goals marked *"usar no plano"* constrain the server optimizer; all others drive dish badges (*Rico em proteína*, *Rico em fibras*, *Carboidrato de qualidade*, *Muito sal*, *Muito açúcar*, etc.) and the **Metas da semana** dashboard card. Nutrition figures are approximate (synthetic TACO/USDA-like table, for everyday household comparison only).
 - **Progress & XP (`conquistas.py`):** Derived from the append-only stock movement log (identical results in Python and JS):
   - Cook a meal (**Feito** / **Vou fazer**): `+15 XP`
   - Use an item before expiry: `+5 XP`
@@ -89,8 +119,8 @@ Evaluates every store subset up to `--max-lojas` exactly, factoring in `--custo-
 ```bash
 python3 -m comerbem serve --contas contas.db --host 0.0.0.0 --port 8080
 python3 -m comerbem contas --contas contas.db listar
-python3 -m comerbem contas --contas contas.db convite ana@exemplo.com
-python3 -m comerbem contas --contas contas.db senha bruno@exemplo.com
+python3 -m comerbem contas --contas contas.db convite ana@example.com
+python3 -m comerbem contas --contas contas.db senha bruno@example.com
 ```
 
 - **Households & invites:** With `--contas`, the first account creates the household (adopting an existing `comerbem.db` automatically). Owners invite members from **Você → Convidar** via one-use 7-day codes/links (`--registro aberto` allows open household creation). Each household gets its own SQLite file (`casas/<id>.db`).
@@ -174,6 +204,10 @@ comerbem/
 ├── stores.py        Multi-store basket comparison & exact splitting
 ├── meals.py         Catalog, matching, FEFO planner, constrained optimizer, costing & macros
 ├── receipts.py      PT-BR receipt & pantry free-text parser
+├── vision.py        Classical offline label, barcode & EXIF vision engine
+├── vision_fixtures.py 14 deterministic synthetic PNG/JPEG label fixtures
+├── atlas.py         300k BCE-2026 CE World Cuisine Atlas & pantry rescue bridge
+├── atlas_ingest.py  Offline Atlas corpus validator & local PD text importer
 ├── catalogo.py      Catalog maintenance CLI
 ├── exemplo.py       Pre-loaded example household
 ├── contas.py        Accounts, households, sessions & invites

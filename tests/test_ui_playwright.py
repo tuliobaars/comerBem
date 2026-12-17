@@ -37,12 +37,13 @@ from comerbem.stores import split_request  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 RECIBO = (REPO / "tests" / "fixtures" / "recibos" / "cupom_supermercado.txt").read_text(encoding="utf-8")
-TABS = ["inicio", "estoque", "plano", "compras", "precos", "metas", "perfil"]   # desktop top bar
+TABS = ["inicio", "estoque", "plano", "compras", "precos", "metas", "escanear", "atlas", "perfil"]   # desktop top bar
 PHONE_TABS = ["inicio", "estoque", "plano", "compras", "perfil"]                  # phone tab bar
 DOC_TITLES = {"estoque": "Estoque", "precos": "Mercados e Custos", "plano": "Plano", "compras": "Compras",
-              "metas": "Metas", "progresso": "Progresso", "perfil": "Você"}
+              "metas": "Metas", "escanear": "Escanear", "atlas": "Atlas", "progresso": "Progresso", "perfil": "Você"}
 TITLES = {"estoque": "Estoque", "precos": "Mercados e Custos", "plano": "Plano da semana", "compras": "Compras",
-          "metas": "Metas nutricionais", "progresso": "Seu progresso", "ajustes": "Ajustes", "perfil": "Você"}
+          "metas": "Metas nutricionais", "escanear": "Escaneie", "atlas": "Atlas Culinário Mundial",
+          "progresso": "Seu progresso", "ajustes": "Ajustes", "perfil": "Você"}
 
 
 @pytest.fixture(scope="module")
@@ -478,6 +479,18 @@ def test_standalone_html_works_offline_without_external_requests(browser, tmp_pa
         page.evaluate("() => { location.hash = '#/ajustes'; }")
         page.click("[data-nome='framework'][data-valor='neue']")
         assert page.get_attribute(".ch", "data-framework") == "neue"
+        # offline #/escanear and #/atlas work in standalone HTML without any server
+        page.evaluate("() => { location.hash = '#/escanear'; }")
+        page.wait_for_selector("[data-nome='scan-modo']")
+        page.click("[data-nome='scan-modo'][data-valor='exemplo']")
+        page.wait_for_selector("[data-acao='amostra-scan']")
+        page.click("[data-acao='amostra-scan']")
+        page.wait_for_selector("#ch-scan-canvas")
+        assert page.input_value("form[data-form='scan'] input[name=validade]")
+        page.evaluate("() => { location.hash = '#/atlas'; }")
+        page.wait_for_selector("#ch-globo-canvas")
+        assert page.locator(".ch-atlas-epoca").count() == 10
+        assert page.locator(".ch-atlas-prato").count() == 1
     finally:
         watch.coletar()
         ctx.close()
@@ -508,7 +521,7 @@ def test_multi_user_login_invite_phone_list_and_ranking(browser, tmp_path) -> No
             urllib.request.urlopen(req, timeout=30)
         assert err.value.code == 401
         ana.fill("[name=nome]", "Ana Lima")
-        ana.fill("[name=email]", "ana@exemplo.com")
+        ana.fill("[name=email]", "ana@example.com")
         ana.fill("[name=senha]", "senha-boa-1")
         ana.click(".ch-login-form button[type=submit]")
         ana.wait_for_selector("#ch-conta:not([hidden])")
@@ -534,7 +547,7 @@ def test_multi_user_login_invite_phone_list_and_ranking(browser, tmp_path) -> No
         bruno.wait_for_selector(".ch-login-form")
         assert bruno.input_value("[name=convite]") == code
         bruno.fill("[name=nome]", "Bruno Costa")
-        bruno.fill("[name=email]", "bruno@exemplo.com")
+        bruno.fill("[name=email]", "bruno@example.com")
         bruno.fill("[name=senha]", "senha-boa-2")
         bruno.tap(".ch-login-form button[type=submit]")
         bruno.wait_for_selector("#ch-conta:not([hidden])")
@@ -570,8 +583,8 @@ def test_multi_user_login_invite_phone_list_and_ranking(browser, tmp_path) -> No
         bruno.tap("[data-acao='meta-xp-preset'][data-valor='50']")
         bruno.tap("[data-form='meta-xp'] button[type=submit]")
         bruno.wait_for_function("() => CH.tr.status().pendentes === 0")
-        cfg = srv.household(srv.contas.households_of(srv.contas.user_by_email("bruno@exemplo.com")["id"])[0])[0].state()["config"]
-        bruno_id = srv.contas.user_by_email("bruno@exemplo.com")["id"]
+        cfg = srv.household(srv.contas.households_of(srv.contas.user_by_email("bruno@example.com")["id"])[0])[0].state()["config"]
+        bruno_id = srv.contas.user_by_email("bruno@example.com")["id"]
         assert cfg[f"gamificacao:{bruno_id}"] == {"meta_diaria": 50} and "gamificacao" not in cfg
         # password change from the account sheet (other sessions end; this one stays)
         bruno.tap("[data-acao='conta']")
@@ -580,7 +593,7 @@ def test_multi_user_login_invite_phone_list_and_ranking(browser, tmp_path) -> No
         bruno.fill("form[data-form='senha'] input[name=nova]", "outra-senha-22")
         bruno.tap("form[data-form='senha'] button")
         bruno.wait_for_selector(".ch-aviso >> text=Senha trocada")
-        assert srv.contas.authenticate("bruno@exemplo.com", "outra-senha-22")
+        assert srv.contas.authenticate("bruno@example.com", "outra-senha-22")
         # logout on the shared phone: back to the login, nothing cached for that person
         bruno.goto(base + "/#/perfil")
         bruno.wait_for_selector("[data-acao='conta-sair']")
@@ -596,7 +609,7 @@ def test_multi_user_login_invite_phone_list_and_ranking(browser, tmp_path) -> No
         ana.click("[data-acao='conta']")
         ana.click("[data-acao='conta-remover']")
         ana.wait_for_function("() => CH.sessao.membros.length === 1")
-        assert [m["nome"] for m in srv.contas.members(srv.contas.households_of(srv.contas.user_by_email("ana@exemplo.com")["id"])[0]["id"])] == ["Ana Lima"]
+        assert [m["nome"] for m in srv.contas.members(srv.contas.households_of(srv.contas.user_by_email("ana@example.com")["id"])[0]["id"])] == ["Ana Lima"]
     finally:
         w1.coletar()
         w2.coletar()
@@ -632,6 +645,7 @@ def test_profile_edits_daily_xp_goal_xp_rules_and_nutrition_goals(app) -> None:
     assert after["xp"] == before["xp"] + 25 * before["estatisticas"]["refeicoes"]
     assert after["regras"]["xp"]["refeicao"] == 40 and after["meta_diaria"] == 30
     page.wait_for_function("x => +document.querySelector('#ch-placar .ch-placar-xp b').textContent.replace(/\\./g, '') === x", arg=after["xp"])
+    page.wait_for_selector("[data-acao='regras-padrao']")
     assert page.locator("[data-acao='regras-padrao']").count() == 1
     # invalid values are refused, nothing is saved
     page.fill("[data-form='regras-xp'] input[name=entrada]", "-3")
@@ -704,7 +718,8 @@ def test_installable_webapp_reopens_offline_and_syncs_back(browser, tmp_path) ->
 
 
 def test_app_mounted_under_a_prefix_of_a_host_program(browser, tmp_path) -> None:
-    from wsgiref.simple_server import WSGIRequestHandler, make_server
+    from socketserver import ThreadingMixIn
+    from wsgiref.simple_server import WSGIRequestHandler, WSGIServer, make_server
 
     from comerbem.integracao import criar_wsgi
 
@@ -722,7 +737,11 @@ def test_app_mounted_under_a_prefix_of_a_host_program(browser, tmp_path) -> None
         def log_message(self, *args):
             pass
 
-    httpd = make_server("127.0.0.1", 0, host, handler_class=Quiet)
+    class ThreadedWSGI(ThreadingMixIn, WSGIServer):
+        daemon_threads = True
+        request_queue_size = 64
+
+    httpd = make_server("127.0.0.1", 0, host, server_class=ThreadedWSGI, handler_class=Quiet)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{httpd.server_address[1]}"
     ctx = browser.new_context(viewport={"width": 1280, "height": 900})
@@ -880,9 +899,49 @@ def test_command_bar_and_shortcuts(app) -> None:
     page.wait_for_function("() => CH.loja.get().compras.some((c) => c.ingrediente_id === 'tomate' && c.origem === 'manual' && !c.quantidade)")
     page.keyboard.press("?")
     page.wait_for_selector(".ch-atalhos")
-    assert "Início, Estoque, Plano, Compras, Mercados, Metas, Você" in page.inner_text(".ch-folha")
+    assert "Início, Estoque, Plano, Compras, Mercados, Metas, Você, Escanear, Atlas" in page.inner_text(".ch-folha")
     page.keyboard.press("Escape")
     page.keyboard.press("t")   # theme shortcut
     assert page.get_attribute(".ch", "data-theme") == "dark"
     page.keyboard.press("n")   # new item
     page.wait_for_selector("form[data-form='lote']")
+
+
+def test_escanear_synthetic_sample_and_save_lot(app) -> None:
+    page, base, _, _ = app
+    goto(page, base, "escanear")
+    page.click("[data-nome='scan-modo'][data-valor='exemplo']")
+    page.wait_for_selector("[data-acao='amostra-scan'][data-sample='molho_dotmatrix_foil']")
+    page.click("[data-acao='amostra-scan'][data-sample='molho_dotmatrix_foil']")
+    page.wait_for_selector("form[data-form='scan']")
+    assert "Sem EXIF/GPS" in page.inner_text(".ch-scan-visao")
+    assert page.input_value("form[data-form='scan'] input[name=validade]") == "2027-03-19"
+    assert page.input_value("form[data-form='scan'] input[name=ingrediente_id]") == "molho_tomate"
+    assert page.locator(".ch-scan-receitas .ch-scan-rcard").count() >= 1
+    before_count = len(api_state(base)["lotes"])
+    page.click("form[data-form='scan'] button[type=submit]")
+    page.wait_for_function(
+        "n => CH.loja.get().lotes.length > n",
+        arg=before_count,
+    )
+    assert any(l["origem"] == "scan_rotulo" and l["validade"] == "2027-03-19" for l in api_state(base)["lotes"])
+
+
+def test_atlas_globe_epochs_rescue_and_compras(app) -> None:
+    page, base, _, _ = app
+    goto(page, base, "atlas")
+    page.wait_for_selector("#ch-globo-canvas")
+    assert page.locator(".ch-atlas-epoca").count() == 10  # "Todas (9)" + 9 epochs
+    page.click("[data-acao='atlas-preset'][data-preset='africa300k']")
+    page.wait_for_function("() => /East African Rift|Jebel Irhoud|Klasies|Blombos|Qesem/i.test(document.querySelector('#ch-atlas-inspetor').textContent)")
+    page.click("[data-acao='atlas-epoca'][data-epoca='']")
+    page.click("[data-acao='atlas-latam']")
+    assert page.locator(".ch-atlas-resgate-card").count() >= 1
+    page.click("[data-acao='atlas-linhagem'][data-lin='new_world']")
+    page.click("[data-acao='atlas-porcao'][data-delta='1']")
+    page.click("[data-nome='atlas-unidade'][data-valor='both']")
+    assert page.locator(".ch-atlas-tabela thead th").count() == 5
+    page.select_option("[data-atlas-cmp='a']", "tupi-guarani-costa")
+    page.select_option("[data-atlas-cmp='b']", "colonial-bahia-reconcavo")
+    assert page.locator(".ch-atlas-cmp-col").count() == 2
+    assert no_horizontal_overflow(page)

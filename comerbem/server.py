@@ -34,6 +34,7 @@ class ComerBemServer(ThreadingHTTPServer):
 
     allow_reuse_address = True
     daemon_threads = True
+    request_queue_size = 64
 
     def __init__(self, server_address: tuple[str, int], app: ComerBemApp, ssl_context: ssl.SSLContext | None = None) -> None:
         self.app = app

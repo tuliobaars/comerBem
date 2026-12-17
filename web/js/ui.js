@@ -11,6 +11,8 @@ CH.ui = (() => {
     { id: "compras", rotulo: "Compras", icone: "shopping-cart", tecla: "4" },
     { id: "precos", rotulo: "Mercados", icone: "store", tecla: "5", soTopo: true },
     { id: "metas", rotulo: "Metas", icone: "target", tecla: "6", soTopo: true },
+    { id: "escanear", rotulo: "Escanear", icone: "scan-line", tecla: "8", soTopo: true },
+    { id: "atlas", rotulo: "Atlas", icone: "globe", tecla: "9", soTopo: true },
     { id: "perfil", rotulo: "Você", icone: "user", tecla: "7" },
   ];
   let raiz;
@@ -148,9 +150,10 @@ CH.ui = (() => {
     });
     camada.appendChild(f);
     folhaAberta = { el: f, aoFechar, voltarPara: document.activeElement };
+    const alvo = CH.$("[autofocus]", f) || CH.$(".ch-folha", f);
+    if (alvo && alvo.focus) alvo.focus();
     requestAnimationFrame(() => {
       f.classList.add("ch-aberta");
-      const alvo = CH.$("[autofocus]", f) || CH.$(".ch-folha", f);
       if (alvo && alvo.focus) alvo.focus();
     });
     return CH.$(".ch-folha", f);

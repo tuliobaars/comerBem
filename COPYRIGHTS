@@ -1,7 +1,8 @@
-Third-Party Notices and Licenses
-================================
+Third-Party Notices, Public Domain & CC0 Attributions
+====================================================
 
-This repository bundles the following open-source assets locally for 100% offline use:
+This repository bundles the following open-source, Public Domain, and CC0 assets
+locally for 100% offline use (see PROVENANCE.md for full details):
 
 1. Inter Font (`web/fonts/inter-400.woff2`, `inter-600.woff2`, `inter-700.woff2`)
    - License: SIL Open Font License 1.1 (OFL-1.1)
@@ -11,3 +12,20 @@ This repository bundles the following open-source assets locally for 100% offlin
 
 3. Lucide Icons (`web/js/icons.js`, extracted SVG path snippets)
    - License: ISC License
+
+4. Natural Earth 110m Land Vectors (`comerbem/data/atlas/coastlines_110m.json`)
+   - Source: ne_110m_land.geojson (simplified to 126 coastline rings)
+   - License: Public Domain (Natural Earth)
+
+5. Historical Cookbook & Manuscript Corpus (`comerbem/data/atlas/*.json`)
+   - Sources: Cozinheiro Imperial (1840), Cozinheiro Nacional (c. 1874),
+     The Boston Cooking-School Cook Book (1896, PG #65061),
+     Book of Household Management (1861, PG #10136),
+     The Forme of Cury (c. 1390, PG #8102), Apicius (PG #29728),
+     Yale Babylonian Collection (YBC 4644 / YBC 8958), Kitab al-Tabikh (1226),
+     Shanjia Qinggong (13th c.), Ryori Monogatari (1643)
+   - License: Public Domain
+
+6. Food Density & Composition Reference (`comerbem/data/atlas/ingredients_atlas.json`)
+   - Sources: USDA FoodData Central & FAO/INFOODS Food Density Reference
+   - License: CC0 1.0 Public Domain Dedication / Public Reference

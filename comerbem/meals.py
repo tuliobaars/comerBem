@@ -35,7 +35,7 @@ DATA_DIR = pathlib.Path(__file__).resolve().parent / "data"
 # ---------- Nutrition data (approximate, synthetic v2) ----------
 # Values per 100 g / 100 ml, or per 1 unit for ingredients counted in 'un' (e.g. one egg).
 # Approximations in the range of public food-composition tables (TACO/USDA-like figures),
-# rounded and simplified: good enough to compare dishes, NOT a clinical reference.
+# rounded and simplified: good enough to compare dishes, NOT a medical or dietary prescription reference.
 # Column order follows NUTRIENTS.
 NUTRITION_SOURCE = "tabela_sintetica_v2"
 

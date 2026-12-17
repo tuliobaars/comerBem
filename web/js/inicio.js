@@ -79,8 +79,10 @@
         <a class="ch-botao ch-botao--fantasma" href="#/plano">Ver a semana</a></div></article>`;
   }
 
-  // Quick actions (phones: Mercados and Metas are not in the tab bar)
+  // Quick actions (phones: Mercados, Metas, Escanear and Atlas are not in the tab bar)
   const atalhos = () => `<nav class="ch-atalhos ch-atalhos--inicio" aria-label="Ações rápidas">
+      <a class="ch-atalho" href="#/escanear">${I("scan-line")}<span>Escanear</span></a>
+      <a class="ch-atalho" href="#/atlas">${I("globe")}<span>Atlas</span></a>
       <button class="ch-atalho" data-acao="colar-cupom-inicio" type="button">${I("clipboard-paste")}<span>Colar cupom</span></button>
       <a class="ch-atalho" href="#/compras">${I("shopping-cart")}<span>Lista</span></a>
       <a class="ch-atalho" href="#/precos">${I("store")}<span>Mercados</span></a>
@@ -133,6 +135,8 @@
             <h1 class="ch-display">Comer bem,<br><span class="ch-grad">sem desperdício.</span></h1>
             <p class="ch-lede">${frase}</p>
             <div class="ch-botoes"><a class="ch-botao ch-botao--primario ch-botao--grande" href="#/precos">${I("store")} Comparar mercados</a>
+              <a class="ch-botao ch-botao--fantasma ch-botao--grande" href="#/escanear">${I("scan-line")} Escanear rótulo</a>
+              <a class="ch-botao ch-botao--fantasma ch-botao--grande" href="#/atlas">${I("globe")} Atlas culinário</a>
               <a class="ch-botao ch-botao--fantasma ch-botao--grande" href="#/estoque">Ver estoque</a></div></section>
           ${atalhos()}
           <div class="ch-grade ch-grade--inicio">${CH.progresso ? CH.progresso.cartaoDia() : ""}${usePrimeiro}${cartaoSugestao(s)}${CH.nutri.cartaoSemana()}
@@ -149,7 +153,9 @@
         { v: CH.fmt.brl(res.descartado), t: "descartados", href: "#/estoque" },
       ];
       return `<header class="ch-tela-topo"><div><p class="ch-sobrancelha">${CH.fmt.extenso(hoje)}</p><h1 class="ch-titulo">Resumo da cozinha</h1></div>
-          <a class="ch-botao ch-botao--primario" href="#/precos">${I("store")} Mercados</a></header>
+          <div class="ch-botoes ch-botoes--topo"><a class="ch-botao ch-botao--fantasma" href="#/escanear">${I("scan-line")} Escanear</a>
+            <a class="ch-botao ch-botao--fantasma" href="#/atlas">${I("globe")} Atlas</a>
+            <a class="ch-botao ch-botao--primario" href="#/precos">${I("store")} Mercados</a></div></header>
         <section class="ch-kpis" aria-label="Resumo">${kpis
           .map((k) => `<a class="ch-kpi ${k.cls || ""}" href="${k.href}"><span class="ch-kpi-num ch-num">${k.v}</span><span class="ch-kpi-rot">${k.t}</span></a>`)
           .join("")}</section>
